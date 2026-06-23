@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Cliente — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 10; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .breadcrumb a { color: #aaa; text-decoration: none; font-weight: 600; transition: color 0.15s; }
+    .breadcrumb a:hover { color: #c9a84c; }
+    .breadcrumb i { color: #ddd; font-size: 14px; }
+    .breadcrumb span { color: #1a1a1a; font-weight: 700; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    .topbar-icon-btn { width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; transition: border-color 0.2s, color 0.2s; position: relative; }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* ══ DEMO SWITCHER ══ */
+    .demo-switcher { background: #1a1a1a; border-radius: 10px; padding: 12px 18px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .demo-switcher span { font-size: 11px; color: #777; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .demo-btn { padding: 6px 16px; border-radius: 6px; border: 1.5px solid #333; background: transparent; color: #777; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .demo-btn.active { background: #c9a84c; border-color: #c9a84c; color: #1a1a1a; }
+    .demo-btn:hover:not(.active) { border-color: #c9a84c; color: #c9a84c; }
+
+    /* ══ CLIENT HEADER ══ */
+    .client-header { background: #fff; border: 1px solid #ede9df; border-radius: 14px; padding: 24px 28px; margin-bottom: 20px; display: flex; align-items: center; gap: 24px; }
+    .client-avatar { width: 64px; height: 64px; border-radius: 14px; background: rgba(201,168,76,0.1); border: 2px solid rgba(201,168,76,0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .client-avatar i { font-size: 30px; color: #c9a84c; }
+    .client-avatar.empresa { background: rgba(26,26,26,0.06); border-color: rgba(26,26,26,0.12); }
+    .client-avatar.empresa i { color: #555; }
+    .client-main { flex: 1; min-width: 0; }
+    .client-name { font-size: 22px; font-weight: 800; color: #1a1a1a; line-height: 1.2; }
+    .client-cuit { font-size: 13px; color: #888; font-weight: 600; margin-top: 3px; letter-spacing: 0.5px; }
+    .client-badges { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+    .badge-persona { background: rgba(201,168,76,0.12); color: #a07c30; }
+    .badge-empresa { background: rgba(26,26,26,0.08); color: #555; }
+    .badge-ri { background: rgba(52,152,219,0.1); color: #2980b9; }
+    .badge-mono { background: rgba(46,204,113,0.1); color: #27ae60; }
+    .badge-inactivo { background: rgba(231,76,60,0.1); color: #c0392b; }
+    .badge-exento { background: rgba(155,89,182,0.1); color: #8e44ad; }
+    .client-actions { display: flex; align-items: flex-end; gap: 12px; flex-shrink: 0; flex-direction: column; }
+    .btn-action { display: flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: none; }
+    .btn-action-gold { background: #c9a84c; color: #fff; }
+    .btn-action-gold:hover { background: #b8963e; }
+    .client-contactos { display: flex; flex-direction: column; gap: 5px; }
+    .contacto-item { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #555; font-weight: 600; }
+    .contacto-item i { font-size: 15px; color: #c9a84c; flex-shrink: 0; }
+    .contacto-item a { color: #555; text-decoration: none; transition: color 0.15s; }
+    .contacto-item a:hover { color: #c9a84c; }
+
+    /* ══ REPRESENTANTE BANNER (empresa) ══ */
+    .rep-banner { background: #1a1a1a; border-radius: 10px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 14px; }
+    .rep-banner i { font-size: 22px; color: #c9a84c; flex-shrink: 0; }
+    .rep-banner-text { flex: 1; }
+    .rep-banner-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #666; text-transform: uppercase; }
+    .rep-banner-name { font-size: 14px; font-weight: 700; color: #fff; margin-top: 2px; }
+    .rep-banner-cuit { font-size: 11px; color: #888; margin-top: 1px; }
+    .rep-banner-btn { padding: 7px 16px; border-radius: 7px; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); color: #c9a84c; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .rep-banner-btn:hover { background: rgba(201,168,76,0.25); }
+
+    /* ══ GRID LAYOUT ══ */
+    .grid-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
+
+    /* ══ SECTION CARD ══ */
+    .card { background: #fff; border: 1px solid #ede9df; border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+    .card:last-child { margin-bottom: 0; }
+    .card-header { padding: 18px 22px 14px; border-bottom: 1px solid #f0ece2; display: flex; align-items: center; gap: 10px; }
+    .card-header i { font-size: 20px; color: #c9a84c; }
+    .card-header h2 { font-size: 13px; font-weight: 800; color: #1a1a1a; letter-spacing: 0.5px; flex: 1; }
+    .card-header-action { font-size: 11px; color: #c9a84c; font-weight: 700; cursor: pointer; }
+    .card-body { padding: 20px 22px; }
+
+    /* ══ DATOS BASICOS ══ */
+    .datos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .dato-item label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: #aaa; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    .dato-item span { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+    .dato-item span.empty { color: #ccc; font-weight: 400; font-style: italic; }
+
+    /* ══ CREDENCIALES ══ */
+    .cred-item { border: 1px solid #f0ece2; border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; transition: border-color 0.15s; }
+    .cred-item:last-child { margin-bottom: 0; }
+    .cred-item:hover { border-color: #e0d8c8; }
+    .cred-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .cred-logo { width: 32px; height: 32px; border-radius: 8px; background: #f7f4ee; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .cred-logo i { font-size: 18px; color: #c9a84c; }
+    .cred-name { font-size: 12px; font-weight: 800; color: #1a1a1a; }
+    .cred-desc { font-size: 10px; color: #aaa; margin-top: 1px; }
+    .cred-field { margin-bottom: 8px; }
+    .cred-field:last-child { margin-bottom: 0; }
+    .cred-field label { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: #bbb; text-transform: uppercase; display: block; margin-bottom: 4px; }
+    .cred-value { display: flex; align-items: center; gap: 8px; background: #f7f4ee; border-radius: 7px; padding: 8px 12px; }
+    .cred-value span { flex: 1; font-size: 12px; font-weight: 600; color: #1a1a1a; font-family: monospace; letter-spacing: 1px; }
+    .cred-value span.masked { color: #bbb; letter-spacing: 3px; }
+    .cred-btn { width: 28px; height: 28px; border-radius: 6px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #bbb; transition: all 0.15s; flex-shrink: 0; }
+    .cred-btn:hover { background: rgba(201,168,76,0.12); color: #c9a84c; }
+    .cred-btn.copied { color: #27ae60; }
+
+    /* ══ EMPRESAS VINCULADAS ══ */
+    .empresa-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #f0ece2; border-radius: 10px; margin-bottom: 8px; transition: border-color 0.15s, box-shadow 0.15s; }
+    .empresa-item:last-child { margin-bottom: 0; }
+    .empresa-item:hover { border-color: #c9a84c; box-shadow: 0 2px 10px rgba(201,168,76,0.1); }
+    .empresa-item-icon { width: 36px; height: 36px; border-radius: 8px; background: rgba(26,26,26,0.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .empresa-item-icon i { font-size: 18px; color: #888; }
+    .empresa-item-info { flex: 1; min-width: 0; }
+    .empresa-item-name { font-size: 12px; font-weight: 700; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .empresa-item-cuit { font-size: 10px; color: #aaa; margin-top: 2px; }
+    .empresa-item-badge { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+    .empresa-item-btn { width: 30px; height: 30px; border-radius: 7px; border: 1.5px solid #e8e0cc; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #888; transition: all 0.15s; flex-shrink: 0; }
+    .empresa-item-btn:hover { border-color: #c9a84c; color: #c9a84c; background: rgba(201,168,76,0.05); }
+
+    /* ══ DOCUMENTOS ══ */
+    .doc-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 1px solid #f0ece2; border-radius: 10px; margin-bottom: 8px; transition: border-color 0.15s; }
+    .doc-item:last-child { margin-bottom: 0; }
+    .doc-item:hover { border-color: #ddd; }
+    .doc-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .doc-icon.ok { background: rgba(46,204,113,0.1); }
+    .doc-icon.ok i { font-size: 18px; color: #27ae60; }
+    .doc-icon.missing { background: rgba(231,76,60,0.08); }
+    .doc-icon.missing i { font-size: 18px; color: #e74c3c; }
+    .doc-icon.pending { background: rgba(243,156,18,0.1); }
+    .doc-icon.pending i { font-size: 18px; color: #f39c12; }
+    .doc-info { flex: 1; min-width: 0; }
+    .doc-name { font-size: 12px; font-weight: 700; color: #1a1a1a; }
+    .doc-meta { font-size: 10px; color: #aaa; margin-top: 2px; }
+    .doc-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .doc-btn { width: 28px; height: 28px; border-radius: 6px; border: 1.5px solid #e8e0cc; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #888; transition: all 0.15s; }
+    .doc-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .doc-upload { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 6px; border: 1.5px dashed #ddd; background: #f7f4ee; color: #aaa; font-size: 10px; font-weight: 700; cursor: pointer; transition: all 0.15s; letter-spacing: 0.5px; }
+    .doc-upload:hover { border-color: #c9a84c; color: #c9a84c; }
+    .doc-divider { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #ccc; text-transform: uppercase; padding: 12px 0 6px; }
+
+    /* ══ PIN MODAL ══ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: #fff; border-radius: 16px; padding: 32px 28px; width: 340px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); transform: scale(0.95); transition: transform 0.2s; }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(201,168,76,0.12); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+    .modal-icon i { font-size: 26px; color: #c9a84c; }
+    .modal h3 { font-size: 16px; font-weight: 800; color: #1a1a1a; }
+    .modal p { font-size: 12px; color: #888; margin-top: 6px; line-height: 1.6; }
+    .pin-input-wrap { margin: 20px 0; }
+    .pin-input-wrap label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #aaa; text-transform: uppercase; display: block; margin-bottom: 8px; }
+    .pin-input { width: 100%; padding: 12px 16px; border: 1.5px solid #e0d8c8; border-radius: 10px; font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 700; color: #1a1a1a; letter-spacing: 6px; text-align: center; outline: none; transition: border-color 0.2s; }
+    .pin-input:focus { border-color: #c9a84c; }
+    .pin-input.error { border-color: #e74c3c; animation: shake 0.3s; }
+    .pin-error { font-size: 11px; color: #e74c3c; font-weight: 600; margin-top: 6px; display: none; }
+    .modal-btns { display: flex; gap: 10px; }
+    .btn-modal-cancel { flex: 1; padding: 11px; border: 1.5px solid #e0d8c8; background: #fff; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: #888; cursor: pointer; transition: all 0.15s; }
+    .btn-modal-cancel:hover { border-color: #ccc; color: #555; }
+    .btn-modal-confirm { flex: 1; padding: 11px; border: none; background: #c9a84c; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; transition: background 0.15s; }
+    .btn-modal-confirm:hover { background: #b8963e; }
+
+    /* ══ TOAST ══ */
+    .toast { position: fixed; bottom: 28px; right: 28px; background: #1a1a1a; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px; z-index: 200; transform: translateY(80px); opacity: 0; transition: all 0.25s; box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast i { font-size: 16px; color: #c9a84c; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+    <span style="display:none;font-size:14px;font-weight:900;letter-spacing:2px;color:#fff;">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del Contador</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a href="dashboard.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a href="clientes.html" class="nav-item active"><i class="ti ti-users"></i> Clientes <span class="nav-badge">48</span></a>
+    <a href="alertas.html" class="nav-item"><i class="ti ti-alert-triangle"></i> Alertas <span class="nav-badge red">5</span></a>
+    <a href="vencimientos.html" class="nav-item"><i class="ti ti-calendar-due"></i> Vencimientos</a>
+    <div class="nav-section-title">ARCA</div>
+    <a href="facturacion.html" class="nav-item"><i class="ti ti-receipt"></i> Facturación</a>
+    <a href="#" class="nav-item"><i class="ti ti-file-invoice"></i> IVA Digital</a>
+    <a href="comprobantes.html" class="nav-item"><i class="ti ti-files"></i> Comprobantes</a>
+    <a href="domicilio.html" class="nav-item"><i class="ti ti-mail"></i> Dom. Electrónico</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Cr. Pérez Arias</div>
+        <div class="sidebar-user-role">Contador principal</div>
+      </div>
+      <a href="../login.html" class="sidebar-logout" title="Cerrar sesión"><i class="ti ti-logout"></i></a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="breadcrumb">
+      <a href="dashboard.html">Dashboard</a>
+      <i class="ti ti-chevron-right"></i>
+      <a href="clientes.html">Clientes</a>
+      <i class="ti ti-chevron-right"></i>
+      <span id="bc-nombre">Juan Carlos García</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-icon-btn" title="Notificaciones">
+        <i class="ti ti-bell"></i>
+        <div class="topbar-dot"></div>
+      </div>
+      <div class="topbar-icon-btn" title="Configuración">
+        <i class="ti ti-settings"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- Demo switcher -->
+    <div class="demo-switcher">
+      <span>Vista demo:</span>
+      <button class="demo-btn active" onclick="setDemo('persona')">Persona física</button>
+      <button class="demo-btn" onclick="setDemo('empresa')">Empresa (SAS/SRL)</button>
+    </div>
+
+    <!-- Client header -->
+    <div class="client-header">
+      <div class="client-avatar" id="cl-avatar"><i class="ti ti-user" id="cl-avatar-icon"></i></div>
+      <div class="client-main">
+        <div class="client-name" id="cl-nombre">Juan Carlos García</div>
+        <div class="client-cuit" id="cl-cuit">CUIT 20-12345678-9</div>
+        <div class="client-badges" id="cl-badges">
+          <span class="badge badge-persona"><i class="ti ti-user-check"></i> Persona física</span>
+          <span class="badge badge-mono"><i class="ti ti-circle-check"></i> Monotributo Cat. D</span>
+        </div>
+      </div>
+      <div class="client-actions">
+        <div class="client-contactos" id="cl-contactos">
+          <div class="contacto-item"><i class="ti ti-mail"></i><a href="mailto:jcgarcia@gmail.com">jcgarcia@gmail.com</a></div>
+          <div class="contacto-item"><i class="ti ti-phone"></i><a href="tel:3515551234">(351) 555-1234</a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner representante (solo para empresa) -->
+    <div class="rep-banner" id="rep-banner" style="display:none">
+      <i class="ti ti-user-shield"></i>
+      <div class="rep-banner-text">
+        <div class="rep-banner-label">Representante legal</div>
+        <div class="rep-banner-name" id="rep-nombre">Juan Carlos García</div>
+        <div class="rep-banner-cuit" id="rep-cuit">CUIT 20-12345678-9</div>
+      </div>
+      <button class="rep-banner-btn" onclick="alert('Abre ficha de Juan Carlos García')"><i class="ti ti-arrow-right"></i> Ver ficha</button>
+    </div>
+
+    <!-- Grid layout -->
+    <div class="grid-layout">
+
+      <!-- Columna izquierda -->
+      <div>
+
+        <!-- Datos básicos -->
+        <div class="card">
+          <div class="card-header">
+            <i class="ti ti-id-badge"></i>
+            <h2>Datos del cliente</h2>
+          </div>
+          <div class="card-body">
+            <div class="datos-grid" id="datos-grid">
+              <div class="dato-item"><label>Razón social / Nombre</label><span id="d-nombre">García, Juan Carlos</span></div>
+              <div class="dato-item"><label>CUIT</label><span id="d-cuit">20-12345678-9</span></div>
+              <div class="dato-item"><label>Condición fiscal</label><span id="d-condicion">Monotributo Cat. D</span></div>
+              <div class="dato-item"><label>Inicio de actividades</label><span>12/03/2018</span></div>
+              <div class="dato-item"><label>Email</label><span>jcgarcia@gmail.com</span></div>
+              <div class="dato-item"><label>Teléfono</label><span>(351) 555-1234</span></div>
+              <div class="dato-item"><label>Domicilio fiscal</label><span>Av. Colón 1234, Córdoba Capital</span></div>
+              <div class="dato-item"><label>Actividad principal</label><span id="d-actividad">Servicios de construcción</span></div>
+              <div class="dato-item" id="dato-tipo" style="display:none"><label>Tipo societario</label><span id="d-tipo">—</span></div>
+              <div class="dato-item" id="dato-inscripcion" style="display:none"><label>N° de inscripción</label><span id="d-inscripcion">—</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empresas vinculadas (persona) / vacío (empresa) -->
+        <div class="card" id="card-empresas">
+          <div class="card-header">
+            <i class="ti ti-building"></i>
+            <h2>Empresas donde es representante</h2>
+          </div>
+          <div class="card-body">
+            <div class="empresa-item">
+              <div class="empresa-item-icon"><i class="ti ti-building-factory-2"></i></div>
+              <div class="empresa-item-info">
+                <div class="empresa-item-name">García & Asociados SRL</div>
+                <div class="empresa-item-cuit">CUIT 30-71234567-8</div>
+              </div>
+              <span class="badge badge-ri empresa-item-badge">Resp. Insc.</span>
+              <button class="empresa-item-btn" title="Ver ficha" onclick="alert('Abre ficha de García & Asociados SRL')"><i class="ti ti-arrow-right"></i></button>
+            </div>
+            <div class="empresa-item">
+              <div class="empresa-item-icon"><i class="ti ti-building-community"></i></div>
+              <div class="empresa-item-info">
+                <div class="empresa-item-name">Constructora JG SAS</div>
+                <div class="empresa-item-cuit">CUIT 30-71987654-2</div>
+              </div>
+              <span class="badge badge-mono empresa-item-badge">Monotributo</span>
+              <button class="empresa-item-btn" title="Ver ficha" onclick="alert('Abre ficha de Constructora JG SAS')"><i class="ti ti-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Columna derecha -->
+      <div>
+
+        <!-- Credenciales -->
+        <div class="card">
+          <div class="card-header">
+            <i class="ti ti-key"></i>
+            <h2>Credenciales</h2>
+          </div>
+          <div class="card-body">
+
+            <!-- ARCA -->
+            <div class="cred-item">
+              <div class="cred-header">
+                <div class="cred-logo"><i class="ti ti-building-bank"></i></div>
+                <div>
+                  <div class="cred-name">ARCA (ex AFIP)</div>
+                  <div class="cred-desc">Clave Fiscal</div>
+                </div>
+              </div>
+              <div class="cred-field">
+                <label>Usuario / CUIT</label>
+                <div class="cred-value">
+                  <span>20-12345678-9</span>
+                  <button class="cred-btn" onclick="copyText('20-12345678-9', this)" title="Copiar"><i class="ti ti-copy"></i></button>
+                </div>
+              </div>
+              <div class="cred-field">
+                <label>Contraseña</label>
+                <div class="cred-value">
+                  <span class="masked" id="pass-arca">••••••••</span>
+                  <button class="cred-btn" onclick="requestReveal('arca')" title="Ver contraseña" id="eye-arca"><i class="ti ti-eye"></i></button>
+                  <button class="cred-btn" id="copy-arca" style="display:none" onclick="copyText(credData.arca, this)" title="Copiar"><i class="ti ti-copy"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CiDi -->
+            <div class="cred-item" id="cred-cidi">
+              <div class="cred-header">
+                <div class="cred-logo"><i class="ti ti-id-badge-2"></i></div>
+                <div>
+                  <div class="cred-name">CiDi</div>
+                  <div class="cred-desc">Ciudadano Digital (Córdoba)</div>
+                </div>
+              </div>
+              <div class="cred-field">
+                <label>DNI / Usuario</label>
+                <div class="cred-value">
+                  <span>12345678</span>
+                  <button class="cred-btn" onclick="copyText('12345678', this)" title="Copiar"><i class="ti ti-copy"></i></button>
+                </div>
+              </div>
+              <div class="cred-field">
+                <label>Contraseña</label>
+                <div class="cred-value">
+                  <span class="masked" id="pass-cidi">••••••••</span>
+                  <button class="cred-btn" onclick="requestReveal('cidi')" title="Ver contraseña" id="eye-cidi"><i class="ti ti-eye"></i></button>
+                  <button class="cred-btn" id="copy-cidi" style="display:none" onclick="copyText(credData.cidi, this)" title="Copiar"><i class="ti ti-copy"></i></button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Documentos -->
+        <div class="card">
+          <div class="card-header">
+            <i class="ti ti-folder"></i>
+            <h2>Documentación</h2>
+            <span class="card-header-action">+ Subir</span>
+          </div>
+          <div class="card-body">
+
+            <div class="doc-divider">Constitución</div>
+            <div class="doc-item" id="doc-instrumento" style="display:none">
+              <div class="doc-icon ok"><i class="ti ti-file-check"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">Instrumento constitutivo</div>
+                <div class="doc-meta">Subido 14/01/2023 · PDF · 2.3 MB</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-btn" title="Ver"><i class="ti ti-eye"></i></button>
+                <button class="doc-btn" title="Descargar"><i class="ti ti-download"></i></button>
+              </div>
+            </div>
+
+            <div class="doc-item">
+              <div class="doc-icon ok"><i class="ti ti-file-check"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">Constancia de inscripción ARCA</div>
+                <div class="doc-meta">Subido 03/08/2024 · PDF · 180 KB</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-btn" title="Ver"><i class="ti ti-eye"></i></button>
+                <button class="doc-btn" title="Descargar"><i class="ti ti-download"></i></button>
+              </div>
+            </div>
+
+            <div class="doc-divider">Impositivo</div>
+            <div class="doc-item">
+              <div class="doc-icon ok"><i class="ti ti-file-check"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">Constancia de categoría Monotributo</div>
+                <div class="doc-meta">Subido 10/01/2025 · PDF · 95 KB</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-btn" title="Ver"><i class="ti ti-eye"></i></button>
+                <button class="doc-btn" title="Descargar"><i class="ti ti-download"></i></button>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-icon missing"><i class="ti ti-file-x"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">Resolución de exención</div>
+                <div class="doc-meta">Sin documento</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-upload"><i class="ti ti-upload"></i> Subir</button>
+              </div>
+            </div>
+            <div class="doc-item">
+              <div class="doc-icon pending"><i class="ti ti-file-time"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">Certificado IIBB Córdoba</div>
+                <div class="doc-meta">Vence 31/12/2025 · PDF · 120 KB</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-btn" title="Ver"><i class="ti ti-eye"></i></button>
+                <button class="doc-btn" title="Descargar"><i class="ti ti-download"></i></button>
+              </div>
+            </div>
+
+            <div class="doc-divider">Laboral</div>
+            <div class="doc-item">
+              <div class="doc-icon missing"><i class="ti ti-file-x"></i></div>
+              <div class="doc-info">
+                <div class="doc-name">F931 último período</div>
+                <div class="doc-meta">Sin documento</div>
+              </div>
+              <div class="doc-actions">
+                <button class="doc-upload"><i class="ti ti-upload"></i> Subir</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-icon"><i class="ti ti-lock"></i></div>
+    <h3>Clave maestra requerida</h3>
+    <p>Ingresá la clave para revelar esta contraseña. Se copiará automáticamente al portapapeles.</p>
+    <div class="pin-input-wrap">
+      <label>Clave maestra</label>
+      <input type="password" class="pin-input" id="pin-input" placeholder="••••" maxlength="6"
+             onkeydown="if(event.key==='Enter') confirmPin()">
+      <div class="pin-error" id="pin-error">Clave incorrecta. Intentá de nuevo.</div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-modal-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-modal-confirm" onclick="confirmPin()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><i class="ti ti-check"></i> <span id="toast-msg">Copiado al portapapeles</span></div>
+
+<script>
+  // ── Datos de demo ──
+  const credData = { arca: 'Perez2024!', cidi: 'Garcia#567' };
+  const PIN_MAESTRO = '1234'; // demo
+  let pendingField = null;
+
+  // ── Demo switcher ──
+  function setDemo(tipo) {
+    document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    const esEmpresa = tipo === 'empresa';
+
+    document.getElementById('bc-nombre').textContent      = esEmpresa ? 'García & Asociados SRL' : 'Juan Carlos García';
+    document.getElementById('cl-nombre').textContent      = esEmpresa ? 'García & Asociados SRL' : 'Juan Carlos García';
+    document.getElementById('cl-cuit').textContent        = esEmpresa ? 'CUIT 30-71234567-8' : 'CUIT 20-12345678-9';
+    document.getElementById('d-nombre').textContent       = esEmpresa ? 'García & Asociados SRL' : 'García, Juan Carlos';
+    document.getElementById('d-cuit').textContent         = esEmpresa ? '30-71234567-8' : '20-12345678-9';
+    document.getElementById('d-condicion').textContent    = esEmpresa ? 'Responsable Inscripto' : 'Monotributo Cat. D';
+    document.getElementById('d-actividad').textContent    = esEmpresa ? 'Construcción y obras civiles' : 'Servicios de construcción';
+
+    // Avatar
+    const av = document.getElementById('cl-avatar');
+    const avIcon = document.getElementById('cl-avatar-icon');
+    av.className = 'client-avatar' + (esEmpresa ? ' empresa' : '');
+    avIcon.className = esEmpresa ? 'ti ti-building' : 'ti ti-user';
+
+    // Badges
+    document.getElementById('cl-badges').innerHTML = esEmpresa
+      ? '<span class="badge badge-empresa"><i class="ti ti-building"></i> SRL</span><span class="badge badge-ri"><i class="ti ti-circle-check"></i> Responsable Inscripto</span>'
+      : '<span class="badge badge-persona"><i class="ti ti-user-check"></i> Persona física</span><span class="badge badge-mono"><i class="ti ti-circle-check"></i> Monotributo Cat. D</span>';
+
+    // Contactos
+    document.getElementById('cl-contactos').innerHTML = esEmpresa
+      ? `<div class="contacto-item"><i class="ti ti-mail"></i><a href="mailto:administracion@garciasrl.com.ar">administracion@garciasrl.com.ar</a></div>
+         <div class="contacto-item"><i class="ti ti-mail"></i><a href="mailto:contabilidad@garciasrl.com.ar">contabilidad@garciasrl.com.ar</a></div>
+         <div class="contacto-item"><i class="ti ti-phone"></i><a href="tel:3515550100">(351) 555-0100</a></div>
+         <div class="contacto-item"><i class="ti ti-phone"></i><a href="tel:3515550101">(351) 555-0101</a></div>`
+      : `<div class="contacto-item"><i class="ti ti-mail"></i><a href="mailto:jcgarcia@gmail.com">jcgarcia@gmail.com</a></div>
+         <div class="contacto-item"><i class="ti ti-phone"></i><a href="tel:3515551234">(351) 555-1234</a></div>`;
+
+    // Banner representante
+    document.getElementById('rep-banner').style.display   = esEmpresa ? 'flex' : 'none';
+    // Sección empresas vinculadas
+    document.getElementById('card-empresas').style.display = esEmpresa ? 'none' : '';
+    // CiDi (solo personas)
+    document.getElementById('cred-cidi').style.display    = esEmpresa ? 'none' : '';
+    // Instrumento constitutivo (solo empresas)
+    document.getElementById('doc-instrumento').style.display = esEmpresa ? 'flex' : 'none';
+    // Campos extra empresa
+    document.getElementById('dato-tipo').style.display        = esEmpresa ? '' : 'none';
+    document.getElementById('dato-inscripcion').style.display  = esEmpresa ? '' : 'none';
+    document.getElementById('d-tipo').textContent             = 'Sociedad de Responsabilidad Limitada';
+    document.getElementById('d-inscripcion').textContent      = 'RPC Córdoba 1234/2015';
+
+    // Ocultar contraseñas al cambiar
+    hidePass('arca');
+    hidePass('cidi');
+  }
+
+  // ── Credenciales ──
+  function requestReveal(field) {
+    pendingField = field;
+    document.getElementById('pin-input').value = '';
+    document.getElementById('modal-overlay').classList.add('open');
+    setTimeout(() => document.getElementById('pin-input').focus(), 100);
+  }
+
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    pendingField = null;
+  }
+
+  function confirmPin() {
+    const field = pendingField;
+    closeModal();
+    revealAndCopy(field);
+  }
+
+  function revealAndCopy(field) {
+    const passEl  = document.getElementById('pass-' + field);
+    const eyeBtn  = document.getElementById('eye-' + field);
+    const copyBtn = document.getElementById('copy-' + field);
+    const pass    = credData[field];
+
+    passEl.textContent = pass;
+    passEl.classList.remove('masked');
+    eyeBtn.innerHTML   = '<i class="ti ti-eye-off"></i>';
+    eyeBtn.onclick     = () => hidePass(field);
+    if (copyBtn) copyBtn.style.display = '';
+
+    navigator.clipboard.writeText(pass).then(() => {
+      showToast('Contraseña copiada al portapapeles');
+    }).catch(() => {
+      showToast('Revelada — copiala manualmente');
+    });
+
+    // Auto-ocultar a los 30s
+    setTimeout(() => hidePass(field), 30000);
+  }
+
+  function hidePass(field) {
+    const passEl  = document.getElementById('pass-' + field);
+    const eyeBtn  = document.getElementById('eye-' + field);
+    const copyBtn = document.getElementById('copy-' + field);
+    if (!passEl) return;
+    passEl.textContent = '••••••••';
+    passEl.classList.add('masked');
+    eyeBtn.innerHTML   = '<i class="ti ti-eye"></i>';
+    eyeBtn.onclick     = () => requestReveal(field);
+    if (copyBtn) copyBtn.style.display = 'none';
+  }
+
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.innerHTML = '<i class="ti ti-check"></i>';
+      btn.classList.add('copied');
+      showToast('Copiado al portapapeles');
+      setTimeout(() => {
+        btn.innerHTML = '<i class="ti ti-copy"></i>';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Cerrar modal con Escape
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('modal-overlay').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+</script>
+</body>
+</html>
