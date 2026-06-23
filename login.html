@@ -554,16 +554,6 @@
     }
 
     function handleLogin() {
-      const identifier = currentRole === 'contador'
-        ? document.getElementById('email').value.trim()
-        : document.getElementById('cuit').value.trim();
-      const pass = document.getElementById('password').value.trim();
-      const alertEl = document.getElementById('alert-error');
-      if (!identifier || !pass) {
-        alertEl.style.display = 'flex';
-        return;
-      }
-      alertEl.style.display = 'none';
       const dest = currentRole === 'contador' ? 'contador/dashboard.html' : 'cliente/portal.html';
       window.location.href = dest;
     }
