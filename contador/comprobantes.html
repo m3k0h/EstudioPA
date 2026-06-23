@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprobantes — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar */
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 20; }
+    .topbar-back { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #aaa; text-decoration: none; transition: color 0.15s; }
+    .topbar-back:hover { color: #c9a84c; }
+    .topbar-back i { font-size: 16px; }
+    .topbar-sep { width: 1px; height: 20px; background: #e8e0cc; }
+    .topbar-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn { position: relative; width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; transition: border-color 0.2s, color 0.2s; }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    /* ══ SELECTOR DE CLIENTE ══ */
+    .client-selector-bar { background: #fff; border-bottom: 1px solid #ede9df; padding: 14px 32px; display: flex; align-items: center; gap: 16px; position: sticky; top: 64px; z-index: 15; }
+    .client-selector-label { font-size: 11px; font-weight: 700; color: #aaa; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+    .client-dropdown-wrapper { position: relative; flex: 1; max-width: 420px; }
+    .client-dropdown-trigger { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1.5px solid #e0d9cc; border-radius: 9px; background: #f7f4ee; cursor: pointer; transition: border-color 0.2s, background 0.2s; user-select: none; }
+    .client-dropdown-trigger:hover, .client-dropdown-trigger.open { border-color: #c9a84c; background: #fff; }
+    .client-dropdown-trigger i.arrow { margin-left: auto; font-size: 16px; color: #bbb; transition: transform 0.2s; }
+    .client-dropdown-trigger.open i.arrow { transform: rotate(180deg); }
+    .client-selected-name { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+    .client-selected-cuit { font-size: 11px; color: #aaa; margin-left: 4px; font-weight: 500; }
+    .client-dropdown-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: #fff; border: 1.5px solid #e0d9cc; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.10); overflow: hidden; z-index: 100; }
+    .client-dropdown-menu.open { display: block; }
+    .client-search-wrap { padding: 10px; border-bottom: 1px solid #f0ece2; position: relative; }
+    .client-search-wrap input { width: 100%; padding: 8px 12px 8px 34px; border: 1.5px solid #e8e0cc; border-radius: 7px; font-family: 'Montserrat', sans-serif; font-size: 12px; color: #333; background: #f7f4ee; outline: none; }
+    .client-search-wrap input:focus { border-color: #c9a84c; background: #fff; }
+    .client-search-icon { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); font-size: 15px; color: #bbb; pointer-events: none; }
+    .client-list { max-height: 260px; overflow-y: auto; }
+    .client-list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; cursor: pointer; transition: background 0.1s; border-bottom: 1px solid #faf8f3; }
+    .client-list-item:last-child { border-bottom: none; }
+    .client-list-item:hover { background: #faf8f3; }
+    .client-list-item.selected { background: rgba(201,168,76,0.08); }
+    .client-list-item.selected .cli-name { color: #c9a84c; }
+    .cli-name { font-size: 12px; font-weight: 700; color: #1a1a1a; }
+    .cli-cuit { font-size: 10px; color: #bbb; margin-top: 1px; }
+    .cli-check { font-size: 16px; color: #c9a84c; }
+    .chip-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .chip-monotributo { background: rgba(201,168,76,0.12); color: #a07c2a; }
+    .chip-resp { background: rgba(52,152,219,0.1); color: #2471a3; }
+
+    /* ══ FILTROS ══ */
+    .filtros-bar {
+      background: #fff;
+      border-bottom: 1px solid #ede9df;
+      padding: 12px 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 120px;
+      z-index: 14;
+      flex-wrap: wrap;
+    }
+    .filtro-select {
+      padding: 7px 12px;
+      border: 1.5px solid #e0d9cc;
+      border-radius: 7px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      background: #fff;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .filtro-select:focus { border-color: #c9a84c; }
+
+    /* Filtro tipo (botones toggle) */
+    .tipo-filtros { display: flex; gap: 6px; }
+    .tipo-btn {
+      padding: 6px 14px;
+      border: 1.5px solid #e0d9cc;
+      border-radius: 20px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #aaa;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tipo-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .tipo-btn.active { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+    .tipo-btn.active.fc { background: rgba(39,174,96,0.12); border-color: rgba(39,174,96,0.4); color: #1e8449; }
+    .tipo-btn.active.nc { background: rgba(52,152,219,0.1); border-color: rgba(52,152,219,0.4); color: #2471a3; }
+    .tipo-btn.active.nd { background: rgba(231,76,60,0.1); border-color: rgba(231,76,60,0.4); color: #c0392b; }
+
+    .filtros-right { margin-left: auto; display: flex; gap: 8px; }
+    .btn-action { display: flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 7px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .btn-action i { font-size: 15px; }
+    .btn-outline { background: #fff; color: #888; border: 1.5px solid #e0d9cc; }
+    .btn-outline:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-primary { background: #c9a84c; color: #fff; border: none; }
+    .btn-primary:hover { background: #b8963e; }
+
+    /* ══ CONTENIDO ══ */
+    .content { padding: 24px 32px; flex: 1; }
+
+    /* Totales rápidos */
+    .totales-rapidos {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1px;
+      background: #e8e0cc;
+      border: 1px solid #e8e0cc;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .total-item {
+      background: #fff;
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .total-item-label { font-size: 9px; font-weight: 700; color: #bbb; letter-spacing: 1px; text-transform: uppercase; }
+    .total-item-val { font-size: 15px; font-weight: 900; color: #1a1a1a; margin-top: 5px; }
+    .total-item-val.gold { color: #c9a84c; }
+    .comp-desglose {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #e8e0cc;
+      font-size: 10px;
+      font-weight: 700;
+      color: #aaa;
+      line-height: 1.8;
+      text-align: left;
+    }
+    .comp-desglose.open { display: block; }
+    .desglose-row { display: flex; justify-content: space-between; gap: 12px; }
+    .desglose-row span:last-child { color: #1a1a1a; }
+
+    /* Tabla */
+    .panel { background: #fff; border: 1px solid #ede9df; border-radius: 12px; overflow: hidden; }
+    .panel-header { padding: 14px 20px; border-bottom: 1px solid #f0ece2; display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { display: flex; align-items: center; gap: 8px; }
+    .panel-title i { font-size: 17px; color: #c9a84c; }
+    .panel-title h3 { font-size: 13px; font-weight: 800; color: #1a1a1a; }
+    .panel-count { font-size: 11px; font-weight: 700; color: #888; background: #f7f4ee; padding: 3px 10px; border-radius: 20px; }
+
+    .comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .comp-table thead tr { background: #faf8f3; }
+    .comp-table th { font-size: 10px; font-weight: 700; color: #bbb; letter-spacing: 1px; text-transform: uppercase; padding: 10px 16px; text-align: left; white-space: nowrap; }
+    .comp-table th.num { text-align: right; }
+    .comp-table td { padding: 11px 16px; color: #444; border-top: 1px solid #f5f1e8; vertical-align: middle; white-space: nowrap; }
+    .comp-table tr:hover td { background: #faf8f3; }
+
+    .comp-type { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 4px; }
+    .comp-type.fca  { background: rgba(39,174,96,0.1);  color: #1e8449; }
+    .comp-type.fcb  { background: rgba(39,174,96,0.07); color: #27ae60; }
+    .comp-type.nca  { background: rgba(52,152,219,0.1); color: #2471a3; }
+    .comp-type.nda  { background: rgba(231,76,60,0.1);  color: #c0392b; }
+
+    .comp-num { font-weight: 700; color: #1a1a1a; }
+    .comp-date { color: #aaa; font-size: 11px; }
+    .td-num { text-align: right; font-weight: 600; color: #333; }
+    .td-num.highlight { font-weight: 800; color: #1a1a1a; }
+    .td-num.neg { color: #e74c3c; }
+
+    .tfoot-row td { background: #faf8f3; font-weight: 800; border-top: 2px solid #e0d9cc !important; color: #1a1a1a; }
+    .tfoot-row td.gold { color: #c9a84c; font-size: 13px; }
+
+    .link-dl { color: #c9a84c; font-size: 17px; cursor: pointer; display: flex; align-items: center; }
+    .link-dl:hover { color: #a07c2a; }
+    .link-view { color: #bbb; font-size: 17px; cursor: pointer; display: flex; align-items: center; }
+    .link-view:hover { color: #555; }
+
+    /* Paginación */
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #f0ece2; }
+    .pag-info { font-size: 11px; color: #aaa; font-weight: 600; }
+    .pag-btns { display: flex; gap: 4px; }
+    .pag-btn { width: 30px; height: 30px; border: 1.5px solid #e0d9cc; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #888; cursor: pointer; background: #fff; transition: all 0.15s; font-family: 'Montserrat', sans-serif; }
+    .pag-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .pag-btn.active { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+    .pag-btn:disabled { opacity: 0.3; cursor: default; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'">
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item" href="clientes.html"><i class="ti ti-users"></i> Clientes</a>
+    <a class="nav-item" href="alertas.html"><i class="ti ti-bell-ringing"></i> Alertas <span class="nav-badge red">8</span></a>
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item" href="vencimientos.html"><i class="ti ti-calendar-month"></i> Agenda Contable <span class="nav-shortcut" onclick="event.preventDefault();event.stopPropagation();window.location.href='vencimientos.html?v=vencimientos'" title="Ver vencimientos"><i class="ti ti-calendar-due"></i></span></a>
+    <a class="nav-item active" href="facturacion.html"><i class="ti ti-file-invoice"></i> Comprobantes</a>
+    <a class="nav-item" href="domicilio.html"><i class="ti ti-mail-opened"></i> Dom. electrónico <span class="nav-badge">3</span></a>
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#"><i class="ti ti-settings"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <a class="topbar-back" href="facturacion.html"><i class="ti ti-arrow-left"></i> Comprobantes</a>
+    <div class="topbar-sep"></div>
+    <span class="topbar-title">Comprobantes emitidos</span>
+    <div class="topbar-right">
+      <span class="topbar-date">Lunes 22 de junio de 2026</span>
+      <div class="topbar-icon-btn"><i class="ti ti-bell"></i><span class="topbar-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- Selector de cliente -->
+  <div class="client-selector-bar">
+    <span class="client-selector-label">Cliente</span>
+    <div class="client-dropdown-wrapper">
+      <div class="client-dropdown-trigger" id="dropdown-trigger" onclick="toggleDropdown()">
+        <i class="ti ti-user-circle" style="font-size:18px;color:#c9a84c;flex-shrink:0"></i>
+        <span class="client-selected-name" id="selected-name">DCM Implantes</span>
+        <span class="client-selected-cuit" id="selected-cuit">— 30-18273645-3</span>
+        <i class="ti ti-chevron-down arrow"></i>
+      </div>
+      <div class="client-dropdown-menu" id="dropdown-menu">
+        <div class="client-search-wrap">
+          <i class="ti ti-search client-search-icon"></i>
+          <input type="text" placeholder="Buscar cliente…" oninput="filterClients(this.value)" autocomplete="off">
+        </div>
+        <div class="client-list" id="client-list"></div>
+      </div>
+    </div>
+    <span class="chip-badge chip-resp" id="chip-condicion">Resp. Inscripto</span>
+    <div style="margin-left:auto;display:flex;gap:6px">
+      <button class="btn-action btn-outline" onclick="prevClient()"><i class="ti ti-chevron-left"></i></button>
+      <button class="btn-action btn-outline" onclick="nextClient()"><i class="ti ti-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros-bar">
+    <select class="filtro-select" id="filtro-periodo">
+      <option>Junio 2026</option>
+      <option>Mayo 2026</option>
+      <option>Abril 2026</option>
+      <option>Marzo 2026</option>
+      <option>2026 completo</option>
+    </select>
+
+    <div class="topbar-sep"></div>
+
+    <div class="tipo-filtros" id="tipo-filtros">
+      <!-- Se renderiza dinámicamente según el cliente -->
+    </div>
+
+    <div class="filtros-right">
+      <button class="btn-action btn-outline"><i class="ti ti-download"></i> Exportar</button>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content">
+
+    <!-- Tabla de comprobantes -->
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="ti ti-file-invoice"></i>
+          <h3>Comprobantes — Junio 2026</h3>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;color:#aaa;font-weight:600">Mostrar</span>
+            <select class="filtro-select" style="padding:4px 8px" onchange="changePerPage(this.value)">
+              <option value="5">5</option>
+              <option value="10">10</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+          <div style="position:relative">
+            <span class="panel-count" style="cursor:pointer" onclick="toggleDesglose()" id="comp-total">24 comprobantes</span>
+            <div class="comp-desglose" id="comp-desglose" style="position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1.5px solid #e0d9cc;border-radius:8px;padding:10px 14px;min-width:150px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:50"></div>
+          </div>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Número</th>
+              <th>Fecha</th>
+              <th class="num">Neto gravado</th>
+              <th class="num">IVA 21%</th>
+              <th class="num">Percepción</th>
+              <th class="num">No gravado</th>
+              <th class="num">Exento</th>
+              <th class="num">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="comp-type fca">FC A</span></td>
+              <td class="comp-num">0001-00003847</td>
+              <td class="comp-date">18/06/2026</td>
+              <td class="td-num">$1.024.793</td>
+              <td class="td-num">$215.206</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num highlight">$1.240.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+            <tr>
+              <td><span class="comp-type fca">FC A</span></td>
+              <td class="comp-num">0001-00003846</td>
+              <td class="comp-date">11/06/2026</td>
+              <td class="td-num">$975.207</td>
+              <td class="td-num">$204.793</td>
+              <td class="td-num">$5.000</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num highlight">$1.185.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+            <tr>
+              <td><span class="comp-type nca">NC A</span></td>
+              <td class="comp-num">0001-00000413</td>
+              <td class="comp-date">10/06/2026</td>
+              <td class="td-num neg">-$148.760</td>
+              <td class="td-num neg">-$31.239</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num neg">-$180.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+            <tr>
+              <td><span class="comp-type fca">FC A</span></td>
+              <td class="comp-num">0001-00003845</td>
+              <td class="comp-date">05/06/2026</td>
+              <td class="td-num">$834.711</td>
+              <td class="td-num">$175.289</td>
+              <td class="td-num">$4.000</td>
+              <td class="td-num">$50.000</td>
+              <td class="td-num">—</td>
+              <td class="td-num highlight">$1.064.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+            <tr>
+              <td><span class="comp-type fca">FC A</span></td>
+              <td class="comp-num">0001-00003844</td>
+              <td class="comp-date">03/06/2026</td>
+              <td class="td-num">$661.157</td>
+              <td class="td-num">$138.843</td>
+              <td class="td-num">$4.347</td>
+              <td class="td-num">$75.000</td>
+              <td class="td-num">$61.653</td>
+              <td class="td-num highlight">$941.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+            <tr>
+              <td><span class="comp-type nda">ND A</span></td>
+              <td class="comp-num">0001-00000089</td>
+              <td class="comp-date">01/06/2026</td>
+              <td class="td-num">$322.314</td>
+              <td class="td-num">$67.686</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num">—</td>
+              <td class="td-num highlight">$390.000</td>
+              <td><div style="display:flex;gap:8px;align-items:center"><a class="link-view" title="Ver"><i class="ti ti-eye"></i></a><a class="link-dl" title="Descargar"><i class="ti ti-download"></i></a></div></td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="tfoot-row">
+              <td colspan="3" style="font-size:10px;letter-spacing:1px;color:#aaa">TOTAL JUNIO 2026</td>
+              <td class="td-num">$2.669.421</td>
+              <td class="td-num">$560.578</td>
+              <td class="td-num">$13.347</td>
+              <td class="td-num">$125.000</td>
+              <td class="td-num">$61.653</td>
+              <td class="td-num gold">$3.430.000</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const clients = [
+    { name: 'Marcelo Perricone',     cuit: '20-89012345-7', condicion: 'Monotributo',
+      tipos: { 'FC C': 18, 'NC C': 2 } },
+    { name: 'DCM Implantes',         cuit: '30-18273645-3', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 19, 'NC A': 3, 'ND A': 2 } },
+    { name: 'Sistema de Riego',      cuit: '30-34567890-4', condicion: 'Monotributo',
+      tipos: { 'FC C': 11 } },
+    { name: 'Lecumberry y Prandi',   cuit: '33-56789012-9', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 22, 'FC B': 4, 'NC A': 1 } },
+    { name: 'Electro-fer',           cuit: '30-29384756-1', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 31, 'NC A': 5, 'ND A': 1 } },
+    { name: 'Siguiendo Trayectoria', cuit: '30-67890123-5', condicion: 'Monotributo',
+      tipos: { 'FC C': 8, 'NC C': 1 } },
+    { name: 'Chalo SAS',             cuit: '30-45678901-2', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 14, 'NC A': 2 } },
+    { name: 'Aguilera Antonio',      cuit: '20-90123456-8', condicion: 'Autónomo',
+      tipos: { 'FC C': 6 } },
+    { name: 'Gea Ricardo',           cuit: '20-01234567-9', condicion: 'Monotributo',
+      tipos: { 'FC C': 9, 'NC C': 1 } },
+    { name: 'Condominio Pelizzari',  cuit: '30-12345678-0', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 7, 'FC B': 2 } },
+    { name: 'HPA Asesores',          cuit: '30-78901234-6', condicion: 'Resp. Inscripto',
+      tipos: { 'FC A': 28, 'NC A': 4, 'ND A': 3 } },
+  ];
+
+  // Agrupa tipos en categorías para los botones
+  const GRUPOS = {
+    fc: { label: 'Facturas',   cls: 'fc', match: t => t.startsWith('FC') },
+    nc: { label: 'N. Crédito', cls: 'nc', match: t => t.startsWith('NC') },
+    nd: { label: 'N. Débito',  cls: 'nd', match: t => t.startsWith('ND') },
+  };
+
+  let currentIndex = 1;
+  let desgloseOpen = false;
+
+  function renderList(list) {
+    document.getElementById('client-list').innerHTML = list.map(c => {
+      const idx = clients.indexOf(c);
+      return `<div class="client-list-item ${idx === currentIndex ? 'selected' : ''}" onclick="selectClient(${idx})">
+        <div><div class="cli-name">${c.name}</div><div class="cli-cuit">CUIT ${c.cuit}</div></div>
+        ${idx === currentIndex ? '<i class="ti ti-check cli-check"></i>' : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function renderTipos(tipos) {
+    const tiposKeys = Object.keys(tipos);
+    const gruposPresentes = Object.entries(GRUPOS).filter(([, g]) => tiposKeys.some(t => g.match(t)));
+    const total = Object.values(tipos).reduce((a, b) => a + b, 0);
+
+    let html = `<button class="tipo-btn active" onclick="toggleTipo(this,'todos')">Todos <span style="opacity:.6;font-size:10px">${total}</span></button>`;
+    gruposPresentes.forEach(([key, g]) => {
+      const count = tiposKeys.filter(t => g.match(t)).reduce((a, t) => a + tipos[t], 0);
+      html += `<button class="tipo-btn ${g.cls}" onclick="toggleTipo(this,'${key}')">${g.label} <span style="opacity:.6;font-size:10px">${count}</span></button>`;
+    });
+    document.getElementById('tipo-filtros').innerHTML = html;
+  }
+
+  function renderDesglose(tipos) {
+    const total = Object.values(tipos).reduce((a, b) => a + b, 0);
+    document.getElementById('comp-total').textContent = total + ' comprobantes';
+    document.getElementById('comp-desglose').innerHTML =
+      Object.entries(tipos).map(([tipo, n]) =>
+        `<div class="desglose-row"><span>${tipo}</span><span>${n}</span></div>`
+      ).join('');
+  }
+
+  function toggleDesglose() {
+    desgloseOpen = !desgloseOpen;
+    document.getElementById('comp-desglose').classList.toggle('open', desgloseOpen);
+  }
+
+  function filterClients(q) {
+    renderList(clients.filter(c => c.name.toLowerCase().includes(q.toLowerCase()) || c.cuit.includes(q)));
+  }
+
+  function toggleDropdown() {
+    const t = document.getElementById('dropdown-trigger');
+    const m = document.getElementById('dropdown-menu');
+    const open = t.classList.toggle('open');
+    m.classList.toggle('open', open);
+    if (open) renderList(clients);
+  }
+
+  function selectClient(idx) {
+    currentIndex = idx;
+    const c = clients[idx];
+    document.getElementById('selected-name').textContent = c.name;
+    document.getElementById('selected-cuit').textContent = '— ' + c.cuit;
+    const chip = document.getElementById('chip-condicion');
+    chip.textContent = c.condicion;
+    chip.className = 'chip-badge ' + (c.condicion === 'Resp. Inscripto' ? 'chip-resp' : 'chip-monotributo');
+    desgloseOpen = false;
+    document.getElementById('comp-desglose').classList.remove('open');
+    renderTipos(c.tipos);
+    renderDesglose(c.tipos);
+    renderPagination();
+    closeDropdown();
+    renderList(clients);
+  }
+
+  function closeDropdown() {
+    document.getElementById('dropdown-trigger').classList.remove('open');
+    document.getElementById('dropdown-menu').classList.remove('open');
+  }
+
+  function prevClient() { selectClient((currentIndex - 1 + clients.length) % clients.length); }
+  function nextClient() { selectClient((currentIndex + 1) % clients.length); }
+
+  function toggleTipo(btn, tipo) {
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  document.addEventListener('click', e => { if (!e.target.closest('.client-dropdown-wrapper')) closeDropdown(); });
+
+  let perPage = 5;
+
+  function changePerPage(val) {
+    perPage = parseInt(val);
+    renderPagination();
+  }
+
+  function renderPagination() {
+    const total = Object.values(clients[currentIndex].tipos).reduce((a, b) => a + b, 0);
+    const pages = Math.ceil(total / perPage);
+    const from = 1;
+    const to = Math.min(perPage, total);
+    let html = `<span class="pag-info">Mostrando ${from}–${to} de ${total} comprobantes</span><div class="pag-btns">`;
+    html += `<button class="pag-btn" disabled><i class="ti ti-chevron-left" style="font-size:13px"></i></button>`;
+    for (let i = 1; i <= Math.min(pages, 4); i++) {
+      html += `<button class="pag-btn ${i === 1 ? 'active' : ''}">${i}</button>`;
+    }
+    if (pages > 4) html += `<button class="pag-btn">…</button>`;
+    html += `<button class="pag-btn ${pages <= 1 ? 'disabled' : ''}"><i class="ti ti-chevron-right" style="font-size:13px"></i></button>`;
+    html += '</div>';
+    document.getElementById('pagination').innerHTML = html;
+  }
+
+  // Init con cliente por defecto
+  selectClient(currentIndex);
+  renderPagination();
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Domicilio Electrónico — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .topbar-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn { position: relative; width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    /* ══ FILTROS ══ */
+    .filter-bar { background: #fff; border-bottom: 1px solid #ede9df; padding: 14px 32px; display: flex; align-items: center; gap: 10px; position: sticky; top: 64px; z-index: 15; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); font-size: 16px; color: #bbb; pointer-events: none; }
+    .search-input { padding: 8px 12px 8px 34px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; color: #333; background: #f7f4ee; outline: none; width: 260px; transition: border-color 0.2s, background 0.2s; }
+    .search-input:focus { border-color: #c9a84c; background: #fff; }
+    .filter-select { padding: 8px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; color: #555; background: #fff; cursor: pointer; outline: none; transition: border-color 0.2s; }
+    .filter-select:focus { border-color: #c9a84c; }
+    .filter-sep { width: 1px; height: 22px; background: #ede9df; margin: 0 4px; }
+    .filter-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .btn-leer-todas { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #e0d9cc; background: #fff; color: #888; transition: all 0.15s; }
+    .btn-leer-todas:hover { border-color: #27ae60; color: #27ae60; }
+    .count-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25); color: #a07c2a; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 20px; }
+
+    /* ══ LAYOUT ══ */
+    .layout { display: flex; flex: 1; min-height: 0; }
+
+    /* Lista izquierda */
+    .notif-list { width: 380px; flex-shrink: 0; border-right: 1px solid #ede9df; background: #fff; overflow-y: auto; }
+    .notif-item {
+      padding: 16px 20px; border-bottom: 1px solid #f5f1e8;
+      cursor: pointer; transition: background 0.1s;
+      position: relative; display: flex; gap: 12px; align-items: flex-start;
+    }
+    .notif-item:hover { background: #faf8f3; }
+    .notif-item.activa { background: #faf8f3; border-left: 3px solid #c9a84c; }
+    .notif-item.leida { opacity: 0.6; }
+
+    .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: #c9a84c; flex-shrink: 0; margin-top: 5px; }
+    .unread-dot.invisible { visibility: hidden; }
+
+    .notif-avatar { width: 36px; height: 36px; border-radius: 9px; background: rgba(201,168,76,0.1); border: 1.5px solid rgba(201,168,76,0.2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #c9a84c; flex-shrink: 0; }
+    .notif-item.leida .notif-avatar { background: rgba(0,0,0,0.04); border-color: #e8e0cc; color: #bbb; }
+
+    .notif-info { flex: 1; min-width: 0; }
+    .notif-cliente { font-size: 12px; font-weight: 800; color: #1a1a1a; }
+    .notif-item.leida .notif-cliente { color: #888; font-weight: 600; }
+    .notif-asunto { font-size: 11px; color: #888; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notif-fecha { font-size: 10px; color: #ccc; font-weight: 600; margin-top: 4px; }
+
+    .notif-tipo { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 2px 7px; border-radius: 20px; white-space: nowrap; }
+    .notif-tipo.intimacion { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .notif-tipo.plan       { background: rgba(52,152,219,0.1);  color: #1a6fa8; }
+    .notif-tipo.informe    { background: rgba(39,174,96,0.08);  color: #1e8449; }
+    .notif-tipo.general    { background: rgba(0,0,0,0.05);      color: #777; }
+
+    /* Panel derecho — detalle */
+    .detalle { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .detalle-vacio { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #ddd; }
+    .detalle-vacio i { font-size: 48px; }
+    .detalle-vacio p { font-size: 13px; font-weight: 600; }
+
+    .detalle-content { padding: 28px 32px; flex: 1; }
+    .detalle-header { padding-bottom: 20px; border-bottom: 1px solid #ede9df; margin-bottom: 24px; display: flex; align-items: flex-start; gap: 16px; }
+    .detalle-avatar { width: 48px; height: 48px; border-radius: 12px; background: rgba(201,168,76,0.1); border: 1.5px solid rgba(201,168,76,0.2); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 900; color: #c9a84c; flex-shrink: 0; }
+    .detalle-meta { flex: 1; }
+    .detalle-cliente { font-size: 16px; font-weight: 900; color: #1a1a1a; }
+    .detalle-asunto { font-size: 13px; color: #888; margin-top: 4px; }
+    .detalle-fechas { display: flex; gap: 16px; margin-top: 8px; }
+    .detalle-fecha-item { font-size: 11px; color: #bbb; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+    .detalle-fecha-item i { font-size: 13px; }
+
+    .detalle-acciones { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn-det { display: flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; border: 1.5px solid #e0d9cc; background: #fff; color: #888; }
+    .btn-det:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-det.primary { background: #c9a84c; border-color: #c9a84c; color: #fff; }
+    .btn-det.primary:hover { background: #b8963e; }
+    .btn-det i { font-size: 14px; }
+
+    .detalle-body { background: #faf8f3; border: 1.5px solid #ede9df; border-radius: 10px; padding: 20px 24px; font-size: 13px; color: #555; line-height: 1.7; }
+    .detalle-body p + p { margin-top: 12px; }
+    .detalle-body strong { color: #1a1a1a; font-weight: 700; }
+
+    .detalle-adjuntos { margin-top: 20px; }
+    .adj-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #bbb; margin-bottom: 10px; }
+    .adj-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border: 1.5px solid #ede9df; border-radius: 9px; margin-bottom: 7px; cursor: pointer; transition: border-color 0.15s; }
+    .adj-item:hover { border-color: #c9a84c; }
+    .adj-icon { font-size: 20px; color: #e74c3c; }
+    .adj-nombre { font-size: 12px; font-weight: 700; color: #333; flex: 1; }
+    .adj-size { font-size: 10px; color: #ccc; }
+    .adj-down { font-size: 16px; color: #ccc; }
+    .adj-item:hover .adj-down { color: #c9a84c; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'">
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item" href="clientes.html"><i class="ti ti-users"></i> Clientes</a>
+    <a class="nav-item" href="alertas.html"><i class="ti ti-bell-ringing"></i> Alertas <span class="nav-badge red">8</span></a>
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item" href="vencimientos.html"><i class="ti ti-calendar-month"></i> Agenda Contable <span class="nav-shortcut" onclick="event.preventDefault();event.stopPropagation();window.location.href='vencimientos.html?v=vencimientos'" title="Ver vencimientos"><i class="ti ti-calendar-due"></i></span></a>
+    <a class="nav-item" href="facturacion.html"><i class="ti ti-file-invoice"></i> Comprobantes</a>
+    <a class="nav-item active" href="domicilio.html"><i class="ti ti-mail-opened"></i> Dom. electrónico <span class="nav-badge">3</span></a>
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#"><i class="ti ti-settings"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Domicilio Electrónico</span>
+    <div class="topbar-right">
+      <span class="topbar-date">Lunes 22 de junio de 2026</span>
+      <div class="topbar-icon-btn"><i class="ti ti-bell"></i><span class="topbar-dot"></span></div>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" type="text" placeholder="Buscar notificación…" oninput="renderLista()">
+    </div>
+    <select class="filter-select" id="filtro-cliente" onchange="renderLista()">
+      <option value="">Todos los clientes</option>
+      <option>Marcelo Perricone</option>
+      <option>DCM Implantes</option>
+      <option>Electro-fer</option>
+      <option>Lecumberry y Prandi</option>
+      <option>Chalo SAS</option>
+      <option>Aguilera Antonio</option>
+      <option>Condominio Pelizzari</option>
+    </select>
+    <select class="filter-select" id="filtro-estado" onchange="renderLista()">
+      <option value="">Todas</option>
+      <option value="no-leida">Sin leer</option>
+      <option value="leida">Leídas</option>
+    </select>
+    <div class="filter-sep"></div>
+    <span class="count-chip" id="count-chip"><i class="ti ti-mail"></i> 3 sin leer</span>
+    <div class="filter-right">
+      <button class="btn-leer-todas" onclick="marcarTodasLeidas()"><i class="ti ti-checks"></i> Marcar todas como leídas</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="notif-list" id="notif-list"></div>
+    <div class="detalle" id="detalle">
+      <div class="detalle-vacio">
+        <i class="ti ti-mail-opened"></i>
+        <p>Seleccioná una notificación para verla</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const notificaciones = [
+    {
+      id: 1, leida: false,
+      cliente: 'Marcelo Perricone', initiales: 'MP',
+      asunto: 'Intimación de deuda — AFIP Resolución 4567',
+      tipo: 'intimacion', tipoLabel: 'Intimación',
+      fecha: '19 jun 2026', recibida: '19 jun 2026, 10:32',
+      cuit: '20-89012345-7',
+      cuerpo: `<p>Por medio de la presente, la Administración Federal de Ingresos Públicos notifica al contribuyente <strong>Marcelo Perricone (CUIT 20-89012345-7)</strong> que se registra una deuda en concepto de Monotributo correspondiente al período <strong>Mayo 2026</strong>.</p><p>Se intima al contribuyente a regularizar la situación en un plazo no mayor a <strong>15 días hábiles</strong> desde la fecha de notificación. De no cumplirse, se procederá a la aplicación de las sanciones previstas en la Ley Nº 11.683.</p><p>Adjuntamos la resolución correspondiente para su conocimiento.</p>`,
+      adjuntos: [
+        { nombre: 'Resolucion_4567_AFIP.pdf', size: '284 KB' },
+      ],
+    },
+    {
+      id: 2, leida: false,
+      cliente: 'Aguilera Antonio', initiales: 'AA',
+      asunto: 'Plan de facilidades de pago — Resolución General 5398',
+      tipo: 'plan', tipoLabel: 'Plan de pagos',
+      fecha: '18 jun 2026', recibida: '18 jun 2026, 14:15',
+      cuit: '20-90123456-8',
+      cuerpo: `<p>Se notifica al contribuyente <strong>Aguilera Antonio (CUIT 20-90123456-8)</strong> la aprobación del plan de facilidades de pago solicitado bajo la Resolución General Nº 5398.</p><p>El plan comprende <strong>12 cuotas mensuales</strong> con un interés de financiación del 3,5% mensual. La primera cuota vence el <strong>30 de junio de 2026</strong>.</p><p>Para más información, ingrese a su cuenta en ARCA o comuníquese con su contador.</p>`,
+      adjuntos: [
+        { nombre: 'Plan_facilidades_RG5398.pdf', size: '156 KB' },
+        { nombre: 'Cronograma_cuotas.pdf', size: '89 KB' },
+      ],
+    },
+    {
+      id: 3, leida: false,
+      cliente: 'Condominio Pelizzari', initiales: 'CP',
+      asunto: 'Informe de auditoría tributaria — Período 2025',
+      tipo: 'informe', tipoLabel: 'Informe',
+      fecha: '17 jun 2026', recibida: '17 jun 2026, 09:48',
+      cuit: '30-12345678-0',
+      cuerpo: `<p>ARCA comunica al contribuyente <strong>Condominio Pelizzari (CUIT 30-12345678-0)</strong> la finalización del proceso de auditoría tributaria correspondiente al período fiscal <strong>2025</strong>.</p><p>Como resultado del análisis, no se detectaron inconsistencias en las declaraciones juradas presentadas. El informe queda disponible para descarga en el sistema.</p>`,
+      adjuntos: [
+        { nombre: 'Informe_auditoria_2025.pdf', size: '412 KB' },
+      ],
+    },
+    {
+      id: 4, leida: true,
+      cliente: 'DCM Implantes', initiales: 'DC',
+      asunto: 'Actualización de datos fiscales — Domicilio',
+      tipo: 'general', tipoLabel: 'General',
+      fecha: '10 jun 2026', recibida: '10 jun 2026, 11:20',
+      cuit: '30-18273645-3',
+      cuerpo: `<p>Se notifica al contribuyente <strong>DCM Implantes (CUIT 30-18273645-3)</strong> que se registró una actualización en los datos de domicilio fiscal.</p><p>Si usted no realizó este cambio, comuníquese de inmediato con ARCA para solicitar la reversión.</p>`,
+      adjuntos: [],
+    },
+    {
+      id: 5, leida: true,
+      cliente: 'Electro-fer', initiales: 'EF',
+      asunto: 'Vencimiento IVA — Período Mayo 2026',
+      tipo: 'general', tipoLabel: 'General',
+      fecha: '5 jun 2026', recibida: '05 jun 2026, 08:00',
+      cuit: '30-29384756-1',
+      cuerpo: `<p>Se recuerda al contribuyente <strong>Electro-fer (CUIT 30-29384756-1)</strong> que el próximo <strong>22 de junio de 2026</strong> vence la presentación y pago del IVA correspondiente al período <strong>Mayo 2026</strong>.</p>`,
+      adjuntos: [],
+    },
+    {
+      id: 6, leida: true,
+      cliente: 'Lecumberry y Prandi', initiales: 'LP',
+      asunto: 'Resolución de rechazo — Solicitud de exención',
+      tipo: 'intimacion', tipoLabel: 'Intimación',
+      fecha: '2 jun 2026', recibida: '02 jun 2026, 16:44',
+      cuit: '33-56789012-9',
+      cuerpo: `<p>ARCA notifica al contribuyente <strong>Lecumberry y Prandi (CUIT 33-56789012-9)</strong> que la solicitud de exención presentada bajo expediente Nº 2026-00045-E fue <strong>rechazada</strong> por no cumplir con los requisitos establecidos en el artículo 20 de la Ley de Impuesto a las Ganancias.</p><p>El contribuyente podrá interponer recurso de apelación dentro de los <strong>15 días hábiles</strong> siguientes a la fecha de notificación.</p>`,
+      adjuntos: [
+        { nombre: 'Resolucion_rechazo_exencion.pdf', size: '198 KB' },
+      ],
+    },
+  ];
+
+  let activaId = null;
+
+  function initiales(name) {
+    return name.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+  }
+
+  function renderLista() {
+    const q = document.querySelector('.search-input').value.toLowerCase();
+    const cliente = document.getElementById('filtro-cliente').value;
+    const estado  = document.getElementById('filtro-estado').value;
+
+    const lista = notificaciones.filter(n =>
+      (!q      || n.cliente.toLowerCase().includes(q) || n.asunto.toLowerCase().includes(q)) &&
+      (!cliente || n.cliente === cliente) &&
+      (!estado  || (estado === 'leida' && n.leida) || (estado === 'no-leida' && !n.leida))
+    );
+
+    const sinLeer = notificaciones.filter(n => !n.leida).length;
+    document.getElementById('count-chip').innerHTML = `<i class="ti ti-mail"></i> ${sinLeer} sin leer`;
+
+    document.getElementById('notif-list').innerHTML = lista.map(n => `
+      <div class="notif-item ${n.leida ? 'leida' : ''} ${n.id === activaId ? 'activa' : ''}" onclick="abrirNotif(${n.id})">
+        <span class="unread-dot ${n.leida ? 'invisible' : ''}"></span>
+        <div class="notif-avatar">${n.initiales}</div>
+        <div class="notif-info">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div class="notif-cliente">${n.cliente}</div>
+            <span class="notif-tipo ${n.tipo}">${n.tipoLabel}</span>
+          </div>
+          <div class="notif-asunto">${n.asunto}</div>
+          <div class="notif-fecha">${n.fecha}</div>
+        </div>
+      </div>
+    `).join('') || '<div style="padding:40px;text-align:center;color:#ccc;font-size:12px">Sin notificaciones</div>';
+  }
+
+  function abrirNotif(id) {
+    activaId = id;
+    const n = notificaciones.find(x => x.id === id);
+    n.leida = true;
+    renderLista();
+
+    const adjHTML = n.adjuntos.length ? `
+      <div class="detalle-adjuntos">
+        <div class="adj-label">Adjuntos</div>
+        ${n.adjuntos.map(a => `
+          <div class="adj-item">
+            <i class="ti ti-file-type-pdf adj-icon"></i>
+            <div class="adj-nombre">${a.nombre}</div>
+            <div class="adj-size">${a.size}</div>
+            <i class="ti ti-download adj-down"></i>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    document.getElementById('detalle').innerHTML = `
+      <div class="detalle-content">
+        <div class="detalle-header">
+          <div class="detalle-avatar">${n.initiales}</div>
+          <div class="detalle-meta">
+            <div class="detalle-cliente">${n.cliente}</div>
+            <div class="detalle-asunto">${n.asunto}</div>
+            <div class="detalle-fechas">
+              <span class="detalle-fecha-item"><i class="ti ti-user"></i> CUIT ${n.cuit}</span>
+              <span class="detalle-fecha-item"><i class="ti ti-calendar"></i> Recibida: ${n.recibida}</span>
+            </div>
+          </div>
+          <div class="detalle-acciones">
+            <button class="btn-det"><i class="ti ti-user-circle"></i> Ver ficha</button>
+            <button class="btn-det primary"><i class="ti ti-download"></i> Descargar todo</button>
+          </div>
+        </div>
+        <div class="detalle-body">${n.cuerpo}</div>
+        ${adjHTML}
+      </div>
+    `;
+  }
+
+  function marcarTodasLeidas() {
+    notificaciones.forEach(n => n.leida = true);
+    renderLista();
+    if (activaId) abrirNotif(activaId);
+  }
+
+  renderLista();
+</script>
+</body>
+</html>

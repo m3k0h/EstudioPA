@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; min-height: 100vh; display: flex; }
+
+    /* ── Panel izquierdo (marca) ── */
+    .brand-panel {
+      width: 420px;
+      min-height: 100vh;
+      background: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 44px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-panel::before {
+      content: '';
+      position: absolute;
+      top: -120px; right: -120px;
+      width: 340px; height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+    }
+    .brand-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -80px; left: -80px;
+      width: 280px; height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+    }
+    .brand-top { position: relative; z-index: 1; }
+    .brand-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+    .brand-logo img { height: 44px; filter: brightness(0) invert(1); }
+    .brand-logo-text { display: none; font-size: 18px; font-weight: 900; letter-spacing: 3px; color: #fff; }
+    .brand-tagline {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: #c9a84c;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      font-size: 34px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .brand-title span { color: #c9a84c; }
+    .brand-desc {
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 300;
+      color: #aaa;
+      line-height: 1.8;
+      max-width: 300px;
+    }
+
+    /* Divider dorado */
+    .brand-divider {
+      width: 48px;
+      height: 2px;
+      background: #c9a84c;
+      margin: 28px 0;
+    }
+
+    /* Features */
+    .brand-features { display: flex; flex-direction: column; gap: 16px; position: relative; z-index: 1; }
+    .feature-item { display: flex; align-items: flex-start; gap: 12px; }
+    .feature-icon {
+      width: 34px; height: 34px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.25);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-icon i { font-size: 16px; color: #c9a84c; }
+    .feature-text h4 { font-size: 12px; font-weight: 700; color: #fff; letter-spacing: 0.5px; }
+    .feature-text p { font-size: 11px; color: #777; margin-top: 2px; line-height: 1.5; }
+
+    /* Footer de la marca */
+    .brand-bottom { position: relative; z-index: 1; }
+    .brand-footer-text { font-size: 11px; color: #555; letter-spacing: 0.5px; }
+    .brand-footer-text a { color: #c9a84c; text-decoration: none; }
+    .brand-years {
+      font-size: 52px;
+      font-weight: 900;
+      color: rgba(201,168,76,0.08);
+      line-height: 1;
+      margin-bottom: 8px;
+      letter-spacing: -2px;
+    }
+
+    /* ── Panel derecho (formulario) ── */
+    .form-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      min-height: 100vh;
+    }
+    .form-container {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* Header del form */
+    .form-header { margin-bottom: 32px; }
+    .form-header h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a1a1a;
+      letter-spacing: 0.5px;
+    }
+    .form-header p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 6px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    /* Role selector */
+    .role-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+      background: #ede9df;
+      padding: 5px;
+      border-radius: 10px;
+    }
+    .role-btn {
+      padding: 11px 0;
+      border: none;
+      border-radius: 7px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: transparent;
+      color: #999;
+    }
+    .role-btn i { font-size: 16px; }
+    .role-btn.active {
+      background: #fff;
+      color: #1a1a1a;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .role-btn.active i { color: #c9a84c; }
+
+    /* Formulario */
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #555;
+      margin-bottom: 7px;
+      text-transform: uppercase;
+    }
+    .input-wrapper {
+      position: relative;
+    }
+    .input-wrapper i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 18px;
+      color: #bbb;
+      pointer-events: none;
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      border: 1.5px solid #e0d9cc;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input::placeholder { color: #bbb; }
+    .form-input:focus {
+      border-color: #c9a84c;
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+    }
+    .form-input-eye {
+      padding-right: 44px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #bbb;
+      font-size: 18px;
+      padding: 0;
+      line-height: 1;
+      transition: color 0.2s;
+    }
+    .eye-btn:hover { color: #888; }
+
+    /* Row extras */
+    .form-extras {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      margin-top: -4px;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #777;
+      cursor: pointer;
+      user-select: none;
+    }
+    .checkbox-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #c9a84c;
+      cursor: pointer;
+    }
+    .forgot-link {
+      font-size: 12px;
+      color: #c9a84c;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* Botón principal */
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: #c9a84c;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-login:hover { background: #b8963e; }
+    .btn-login:active { transform: scale(0.99); }
+    .btn-login i { font-size: 18px; }
+
+    /* Divider */
+    .form-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0;
+    }
+    .form-divider::before,
+    .form-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e8e0cc;
+    }
+    .form-divider span { font-size: 11px; color: #bbb; font-weight: 600; letter-spacing: 1px; }
+
+    /* Botón secundario (ayuda) */
+    .btn-help {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1.5px solid #e0d9cc;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-help:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-help i { font-size: 16px; }
+
+    /* Footer del form */
+    .form-footer {
+      margin-top: 32px;
+      text-align: center;
+      font-size: 11px;
+      color: #bbb;
+      line-height: 1.8;
+    }
+    .form-footer a { color: #c9a84c; text-decoration: none; font-weight: 600; }
+    .form-footer a:hover { text-decoration: underline; }
+
+    /* Alerta de error (oculta por defecto) */
+    .alert-error {
+      display: none;
+      background: #fff5f5;
+      border: 1.5px solid #ffcccc;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      font-size: 12px;
+      color: #c0392b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-error i { font-size: 18px; flex-shrink: 0; }
+
+    /* Responsive */
+    @media (max-width: 800px) {
+      .brand-panel { display: none; }
+      .form-panel { padding: 32px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Panel izquierdo: marca -->
+  <div class="brand-panel">
+    <div class="brand-top">
+      <div class="brand-logo">
+        <img
+          src="https://estudioperezarias.com.ar/img/logo-simple.png"
+          alt="Pérez Arias"
+          onerror="this.style.display='none'; document.querySelector('.brand-logo-text').style.display='block'"
+        >
+        <span class="brand-logo-text">PÉREZ ARIAS</span>
+      </div>
+
+      <div class="brand-tagline">Portal de gestión</div>
+      <h2 class="brand-title">Tu estudio<br><span>siempre</span><br>disponible.</h2>
+      <p class="brand-desc">
+        Consultá tu situación fiscal, descargá documentación y recibí alertas importantes desde un solo lugar.
+      </p>
+      <div class="brand-divider"></div>
+      <div class="brand-features">
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-file-invoice"></i></div>
+          <div class="feature-text">
+            <h4>Facturación y libro IVA</h4>
+            <p>Accedé a tus comprobantes y resúmenes actualizados</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-bell-ringing"></i></div>
+          <div class="feature-text">
+            <h4>Alertas y vencimientos</h4>
+            <p>Notificaciones automáticas antes de cada fecha clave</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon"><i class="ti ti-mail-opened"></i></div>
+          <div class="feature-text">
+            <h4>Domicilio fiscal electrónico</h4>
+            <p>Notificaciones de ARCA descargadas en tu portal</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="brand-bottom">
+      <div class="brand-years">65</div>
+      <div class="brand-footer-text">
+        © 2026 Estudio Pérez Arias · <a href="https://estudioperezarias.com.ar">estudioperezarias.com.ar</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel derecho: formulario -->
+  <div class="form-panel">
+    <div class="form-container">
+
+      <div class="form-header">
+        <h2>Bienvenido</h2>
+        <p>Ingresá con tu CUIT y contraseña.<br>Seleccioná tu tipo de acceso.</p>
+      </div>
+
+      <!-- Selector de rol -->
+      <div class="role-selector">
+        <button class="role-btn active" onclick="setRole(this, 'contador')" id="btn-contador">
+          <i class="ti ti-briefcase"></i> Contador
+        </button>
+        <button class="role-btn" onclick="setRole(this, 'cliente')" id="btn-cliente">
+          <i class="ti ti-user"></i> Cliente
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form onsubmit="return false;">
+
+        <!-- Alerta de error -->
+        <div class="alert-error" id="alert-error">
+          <i class="ti ti-alert-circle"></i>
+          <span>CUIT o contraseña incorrectos. Verificá los datos e intentá nuevamente.</span>
+        </div>
+
+        <!-- Campo dinámico según rol -->
+        <div class="form-group" id="field-email">
+          <label class="form-label" for="email">Correo electrónico</label>
+          <div class="input-wrapper">
+            <i class="ti ti-mail"></i>
+            <input
+              type="email"
+              id="email"
+              class="form-input"
+              placeholder="contador@estudio.com.ar"
+              autocomplete="username"
+            >
+          </div>
+        </div>
+
+        <div class="form-group" id="field-cuit" style="display:none">
+          <label class="form-label" for="cuit">CUIT</label>
+          <div class="input-wrapper">
+            <i class="ti ti-id-badge-2"></i>
+            <input
+              type="text"
+              id="cuit"
+              class="form-input"
+              placeholder="20-00000000-0"
+              maxlength="13"
+              oninput="formatCuit(this)"
+              autocomplete="username"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Contraseña</label>
+          <div class="input-wrapper">
+            <i class="ti ti-lock"></i>
+            <input
+              type="password"
+              id="password"
+              class="form-input form-input-eye"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            >
+            <button type="button" class="eye-btn" onclick="togglePassword()" id="eye-btn">
+              <i class="ti ti-eye" id="eye-icon"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-extras">
+          <label class="checkbox-label">
+            <input type="checkbox" id="remember"> Recordarme
+          </label>
+          <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button type="submit" class="btn-login" onclick="handleLogin()">
+          <i class="ti ti-login-2"></i> Ingresar
+        </button>
+
+        <div class="form-divider"><span>o</span></div>
+
+        <button type="button" class="btn-help">
+          <i class="ti ti-headset"></i> Necesito ayuda para ingresar
+        </button>
+
+      </form>
+
+      <div class="form-footer">
+        <a href="estudioperezarias_homepage.html">← Volver al sitio del estudio</a><br><br>
+        Si no tenés acceso, contactá a tu contador en<br>
+        <a href="tel:3514897082">(351) 489-7082</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentRole = 'contador';
+
+    function setRole(btn, role) {
+      currentRole = role;
+      document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('field-email').style.display = role === 'contador' ? '' : 'none';
+      document.getElementById('field-cuit').style.display  = role === 'cliente'  ? '' : 'none';
+    }
+
+    // Preseleccionar rol si viene desde la homepage con ?rol=
+    const params = new URLSearchParams(window.location.search);
+    const rolParam = params.get('rol');
+    if (rolParam === 'cliente') {
+      setRole(document.getElementById('btn-cliente'), 'cliente');
+    }
+
+    function togglePassword() {
+      const input = document.getElementById('password');
+      const icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'ti ti-eye-off';
+      } else {
+        input.type = 'password';
+        icon.className = 'ti ti-eye';
+      }
+    }
+
+    function formatCuit(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (v.length > 2 && v.length <= 10) {
+        v = v.slice(0, 2) + '-' + v.slice(2);
+      } else if (v.length > 10) {
+        v = v.slice(0, 2) + '-' + v.slice(2, 10) + '-' + v.slice(10, 11);
+      }
+      input.value = v;
+    }
+
+    function handleLogin() {
+      const identifier = currentRole === 'contador'
+        ? document.getElementById('email').value.trim()
+        : document.getElementById('cuit').value.trim();
+      const pass = document.getElementById('password').value.trim();
+      const alertEl = document.getElementById('alert-error');
+      if (!identifier || !pass) {
+        alertEl.style.display = 'flex';
+        return;
+      }
+      alertEl.style.display = 'none';
+      const dest = currentRole === 'contador' ? 'contador/dashboard.html' : 'cliente/portal.html';
+      window.location.href = dest;
+    }
+  </script>
+</body>
+</html>

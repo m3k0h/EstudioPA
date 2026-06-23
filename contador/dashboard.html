@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background: #1a1a1a;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #c9a84c;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #555;
+      text-transform: uppercase;
+      padding: 12px 20px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 20px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #777;
+      text-decoration: none;
+      transition: color 0.15s, background 0.15s;
+      border-left: 3px solid transparent;
+      cursor: pointer;
+    }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge {
+      margin-left: auto;
+      background: #c9a84c;
+      color: #1a1a1a;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 20px;
+    }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+
+    .sidebar-bottom {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(201,168,76,0.15);
+      border: 1.5px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar */
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid #ede9df;
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .topbar-search {
+      flex: 1;
+      max-width: 360px;
+      position: relative;
+    }
+    .topbar-search i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 17px;
+      color: #bbb;
+    }
+    .topbar-search input {
+      width: 100%;
+      padding: 9px 12px 9px 38px;
+      border: 1.5px solid #e8e0cc;
+      border-radius: 8px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      color: #333;
+      background: #f7f4ee;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .topbar-search input::placeholder { color: #bbb; }
+    .topbar-search input:focus { border-color: #c9a84c; background: #fff; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn {
+      position: relative;
+      width: 38px; height: 38px;
+      border: 1.5px solid #e8e0cc;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      color: #888;
+      font-size: 20px;
+      background: #fff;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 8px; height: 8px;
+      background: #e74c3c;
+      border-radius: 50%;
+      border: 2px solid #fff;
+    }
+
+    /* Content area */
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* Page header */
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { font-size: 22px; font-weight: 800; color: #1a1a1a; }
+    .page-header p { font-size: 13px; color: #999; margin-top: 3px; font-weight: 400; }
+
+    /* ══ KPI CARDS ══ */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid #ede9df;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .kpi-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon i { font-size: 22px; }
+    .kpi-icon.gold { background: rgba(201,168,76,0.12); }
+    .kpi-icon.gold i { color: #c9a84c; }
+    .kpi-icon.red { background: rgba(231,76,60,0.1); }
+    .kpi-icon.red i { color: #e74c3c; }
+    .kpi-icon.blue { background: rgba(52,152,219,0.1); }
+    .kpi-icon.blue i { color: #3498db; }
+    .kpi-icon.green { background: rgba(39,174,96,0.1); }
+    .kpi-icon.green i { color: #27ae60; }
+    .kpi-info { flex: 1; }
+    .kpi-value { font-size: 28px; font-weight: 900; color: #1a1a1a; line-height: 1; }
+    .kpi-label { font-size: 11px; color: #aaa; font-weight: 600; margin-top: 4px; letter-spacing: 0.3px; }
+    .kpi-sub { font-size: 11px; color: #c9a84c; font-weight: 700; margin-top: 6px; }
+    .kpi-sub.red { color: #e74c3c; }
+
+    /* ══ GRID PRINCIPAL ══ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* ══ PANEL GENÉRICO ══ */
+    .panel {
+      background: #fff;
+      border: 1px solid #ede9df;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .panel:last-child { margin-bottom: 0; }
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f0ece2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-title i { font-size: 18px; color: #c9a84c; }
+    .panel-title h3 { font-size: 13px; font-weight: 800; color: #1a1a1a; letter-spacing: 0.3px; }
+    .panel-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      background: #f7f4ee;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .panel-link {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c9a84c;
+      text-decoration: none;
+      letter-spacing: 0.3px;
+    }
+    .panel-link:hover { text-decoration: underline; }
+
+    /* ══ TABLA DE ALERTAS ══ */
+    .alert-table { width: 100%; border-collapse: collapse; }
+    .alert-table thead tr { background: #faf8f3; }
+    .alert-table th {
+      font-size: 10px;
+      font-weight: 700;
+      color: #bbb;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      text-align: left;
+    }
+    .alert-table td {
+      padding: 13px 20px;
+      font-size: 12px;
+      color: #444;
+      border-top: 1px solid #f5f1e8;
+      vertical-align: middle;
+    }
+    .alert-table tr:hover td { background: #faf8f3; }
+
+    .client-name { font-weight: 700; color: #1a1a1a; font-size: 13px; }
+    .client-cuit { font-size: 10px; color: #bbb; margin-top: 2px; font-weight: 500; }
+
+    /* Badges de tipo de alerta */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .badge i { font-size: 12px; }
+    .badge-red { background: rgba(231,76,60,0.1); color: #c0392b; }
+    .badge-orange { background: rgba(230,126,34,0.12); color: #d35400; }
+    .badge-gold { background: rgba(201,168,76,0.15); color: #a07c2a; }
+    .badge-blue { background: rgba(52,152,219,0.12); color: #2471a3; }
+
+    .urgency-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .urgency-dot.high { background: #e74c3c; }
+    .urgency-dot.med  { background: #e67e22; }
+    .urgency-dot.low  { background: #c9a84c; }
+
+    /* Botón acción fila */
+    .btn-row {
+      padding: 6px 14px;
+      border: 1.5px solid #e0d9cc;
+      border-radius: 6px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #888;
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-row:hover { border-color: #c9a84c; color: #c9a84c; }
+
+    /* ══ VENCIMIENTOS ══ */
+    .venc-list { padding: 0; }
+    .venc-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 20px;
+      border-top: 1px solid #f5f1e8;
+      transition: background 0.15s;
+    }
+    .venc-item:first-child { border-top: none; }
+    .venc-item:hover { background: #faf8f3; }
+
+    .venc-date-block {
+      text-align: center;
+      min-width: 40px;
+      flex-shrink: 0;
+    }
+    .venc-day { font-size: 22px; font-weight: 900; line-height: 1; }
+    .venc-day.today { color: #c9a84c; }
+    .venc-day.urgent { color: #e74c3c; }
+    .venc-day.normal { color: #1a1a1a; }
+    .venc-month { font-size: 9px; font-weight: 700; color: #bbb; letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+    .venc-info { flex: 1; min-width: 0; }
+    .venc-desc { font-size: 12px; font-weight: 700; color: #1a1a1a; }
+    .venc-clients {
+      font-size: 11px;
+      color: #999;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .venc-clients strong { color: #555; }
+
+    .venc-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .venc-tag.hoy { background: #fef3cd; color: #a07c2a; }
+    .venc-tag.manana { background: rgba(231,76,60,0.1); color: #c0392b; }
+    .venc-tag.prox { background: #f0f0f0; color: #aaa; }
+
+    /* ══ NOTIFICACIONES ARCA ══ */
+    .notif-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 20px;
+      border-top: 1px solid #f5f1e8;
+      transition: background 0.15s;
+    }
+    .notif-item:first-child { border-top: none; }
+    .notif-item:hover { background: #faf8f3; }
+    .notif-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: rgba(231,76,60,0.08);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .notif-icon i { font-size: 16px; color: #e74c3c; }
+    .notif-icon.info { background: rgba(52,152,219,0.1); }
+    .notif-icon.info i { color: #3498db; }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-client { font-size: 11px; font-weight: 700; color: #1a1a1a; }
+    .notif-text { font-size: 11px; color: #888; margin-top: 2px; line-height: 1.5; }
+    .notif-time { font-size: 10px; color: #ccc; margin-top: 4px; font-weight: 600; }
+    .notif-unread {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #c9a84c;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    /* ══ EMPTY STATE ══ */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .empty-state i { font-size: 36px; color: #ddd; }
+    .empty-state p { font-size: 12px; color: #ccc; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img
+      src="https://estudioperezarias.com.ar/img/logo-simple.png"
+      alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'"
+    >
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item active" href="#">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </a>
+    <a class="nav-item" href="clientes.html">
+      <i class="ti ti-users"></i> Clientes
+    </a>
+    <a class="nav-item" href="alertas.html">
+      <i class="ti ti-bell-ringing"></i> Alertas
+      <span class="nav-badge red">8</span>
+    </a>
+
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item" href="vencimientos.html">
+      <i class="ti ti-calendar-month"></i> Agenda Contable
+      <span class="nav-shortcut" onclick="event.preventDefault();event.stopPropagation();window.location.href='vencimientos.html?v=vencimientos'" title="Ver vencimientos"><i class="ti ti-calendar-due"></i></span>
+    </a>
+    <a class="nav-item" href="facturacion.html">
+      <i class="ti ti-file-invoice"></i> Comprobantes
+    </a>
+    <a class="nav-item" href="domicilio.html">
+      <i class="ti ti-mail-opened"></i> Dom. electrónico
+      <span class="nav-badge">3</span>
+    </a>
+
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#">
+      <i class="ti ti-settings"></i> Configuración
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout" title="Cerrar sesión"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-search">
+      <i class="ti ti-search"></i>
+      <input type="text" placeholder="Buscar cliente por nombre o CUIT…">
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-date">Lunes 22 de junio de 2026</span>
+      <div class="topbar-icon-btn" title="Notificaciones">
+        <i class="ti ti-bell"></i>
+        <span class="topbar-dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content">
+
+    <div class="page-header">
+      <h1>Buenos días, Estudio 👋</h1>
+      <p>Esto es lo que necesita atención hoy.</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon red"><i class="ti ti-alert-triangle"></i></div>
+        <div class="kpi-info">
+          <div class="kpi-value">8</div>
+          <div class="kpi-label">Alertas activas</div>
+          <div class="kpi-sub red">3 urgentes</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i class="ti ti-calendar-due"></i></div>
+        <div class="kpi-info">
+          <div class="kpi-value">12</div>
+          <div class="kpi-label">Vencimientos esta semana</div>
+          <div class="kpi-sub">2 vencen hoy</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i class="ti ti-mail-opened"></i></div>
+        <div class="kpi-info">
+          <div class="kpi-value">3</div>
+          <div class="kpi-label">Notif. ARCA sin leer</div>
+          <div class="kpi-sub">Últimas 24 hs</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grid principal -->
+    <div class="main-grid">
+
+      <!-- Columna izquierda -->
+      <div>
+
+        <!-- Alertas -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i class="ti ti-alert-triangle"></i>
+              <h3>Clientes que necesitan atención</h3>
+            </div>
+            <a href="#" class="panel-link">Ver todas →</a>
+          </div>
+          <table class="alert-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Alerta</th>
+                <th>Detalle</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot high"></div>
+                    <div>
+                      <div class="client-name">DCM Implantes</div>
+                      <div class="client-cuit">CUIT 30-18273645-3</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-red"><i class="ti ti-trending-up"></i> Límite monotributo</span></td>
+                <td style="font-size:11px;color:#888;">Facturó $18.2M / $17.9M límite</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot high"></div>
+                    <div>
+                      <div class="client-name">Electro-fer</div>
+                      <div class="client-cuit">CUIT 30-29384756-1</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-red"><i class="ti ti-calendar-x"></i> Vence hoy</span></td>
+                <td style="font-size:11px;color:#888;">IVA Período mayo 2026</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot high"></div>
+                    <div>
+                      <div class="client-name">Chalo SAS</div>
+                      <div class="client-cuit">CUIT 30-45678901-2</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-red"><i class="ti ti-receipt-off"></i> Deuda AFIP</span></td>
+                <td style="font-size:11px;color:#888;">Deuda detectada — verificar</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot med"></div>
+                    <div>
+                      <div class="client-name">Sistema de Riego</div>
+                      <div class="client-cuit">CUIT 30-34567890-4</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-orange"><i class="ti ti-trending-up"></i> Límite monotributo</span></td>
+                <td style="font-size:11px;color:#888;">Facturó $15.1M / $17.9M límite (84%)</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot med"></div>
+                    <div>
+                      <div class="client-name">Lecumberry y Prandi</div>
+                      <div class="client-cuit">CUIT 33-56789012-9</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-orange"><i class="ti ti-calendar-due"></i> Vence mañana</span></td>
+                <td style="font-size:11px;color:#888;">Ganancias 4.ª categoría</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot med"></div>
+                    <div>
+                      <div class="client-name">Siguiendo Trayectoria</div>
+                      <div class="client-cuit">CUIT 30-67890123-5</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-orange"><i class="ti ti-calendar-due"></i> Vence mañana</span></td>
+                <td style="font-size:11px;color:#888;">Monotributo cuota junio</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot low"></div>
+                    <div>
+                      <div class="client-name">HPA Asesores</div>
+                      <div class="client-cuit">CUIT 30-78901234-6</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-blue"><i class="ti ti-info-circle"></i> Recategorización</span></td>
+                <td style="font-size:11px;color:#888;">Julio 2026 — revisar categoría</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot low"></div>
+                    <div>
+                      <div class="client-name">Marcelo Perricone</div>
+                      <div class="client-cuit">CUIT 20-89012345-7</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-gold"><i class="ti ti-mail"></i> Notif. ARCA</span></td>
+                <td style="font-size:11px;color:#888;">2 notificaciones sin leer</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot low"></div>
+                    <div>
+                      <div class="client-name">Aguilera Antonio</div>
+                      <div class="client-cuit">CUIT 20-90123456-8</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-gold"><i class="ti ti-mail"></i> Notif. ARCA</span></td>
+                <td style="font-size:11px;color:#888;">1 notificación sin leer en dom. elect.</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot low"></div>
+                    <div>
+                      <div class="client-name">Gea Ricardo</div>
+                      <div class="client-cuit">CUIT 20-01234567-9</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-blue"><i class="ti ti-info-circle"></i> Recategorización</span></td>
+                <td style="font-size:11px;color:#888;">Julio 2026 — revisar categoría</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div class="urgency-dot low"></div>
+                    <div>
+                      <div class="client-name">Condominio Pelizzari</div>
+                      <div class="client-cuit">CUIT 30-12345678-0</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge badge-gold"><i class="ti ti-mail"></i> Notif. ARCA</span></td>
+                <td style="font-size:11px;color:#888;">1 notificación sin leer en dom. elect.</td>
+                <td><button class="btn-row">Ver ficha</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <!-- Columna derecha -->
+      <div>
+
+        <!-- Vencimientos próximos -->
+        <div class="panel" style="margin-bottom:20px;">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i class="ti ti-calendar-due"></i>
+              <h3>Vencimientos próximos</h3>
+            </div>
+            <span class="panel-count">12 esta semana</span>
+          </div>
+          <div class="venc-list">
+
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day urgent">22</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">IVA — Primer vencimiento</div>
+                <div class="venc-clients"><strong>3 clientes:</strong> Electro-fer, DCM Implantes, Chalo SAS</div>
+              </div>
+              <span class="venc-tag manana">HOY</span>
+            </div>
+
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day today">23</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">IVA — Segundo vencimiento</div>
+                <div class="venc-clients"><strong>5 clientes:</strong> Lecumberry y Prandi, HPA Asesores…</div>
+              </div>
+              <span class="venc-tag hoy">MAÑANA</span>
+            </div>
+
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day normal">24</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">IVA — Tercer vencimiento</div>
+                <div class="venc-clients"><strong>4 clientes:</strong> Sistema de Riego, Gea Ricardo…</div>
+              </div>
+              <span class="venc-tag prox">MIÉ</span>
+            </div>
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day normal">25</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">Com. e Ind. — Grandes Contribuyentes</div>
+                <div class="venc-clients"><strong>2 clientes:</strong> DCM Implantes, Electro-fer</div>
+              </div>
+              <span class="venc-tag prox">JUE</span>
+            </div>
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day normal">26</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">Monotributo</div>
+                <div class="venc-clients"><strong>34 clientes</strong></div>
+              </div>
+              <span class="venc-tag prox">VIE</span>
+            </div>
+            <div class="venc-item">
+              <div class="venc-date-block">
+                <div class="venc-day normal">27</div>
+                <div class="venc-month">Jun</div>
+              </div>
+              <div class="venc-info">
+                <div class="venc-desc">Autónomos</div>
+                <div class="venc-clients"><strong>11 clientes:</strong> Marcelo Perricone, Aguilera Antonio…</div>
+              </div>
+              <span class="venc-tag prox">SÁB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notificaciones ARCA recientes -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <i class="ti ti-mail-opened"></i>
+              <h3>Dom. electrónico ARCA</h3>
+            </div>
+            <a href="#" class="panel-link">Ver todas →</a>
+          </div>
+          <div>
+            <div class="notif-item">
+              <div class="notif-icon"><i class="ti ti-alert-circle"></i></div>
+              <div class="notif-body">
+                <div class="notif-client">Marcelo Perricone</div>
+                <div class="notif-text">Intimación — Presentación faltante período 03/2026</div>
+                <div class="notif-time">Hoy, 09:14 hs</div>
+              </div>
+              <div class="notif-unread"></div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon info"><i class="ti ti-info-circle"></i></div>
+              <div class="notif-body">
+                <div class="notif-client">Aguilera Antonio</div>
+                <div class="notif-text">Resolución — Actualización de datos registrales</div>
+                <div class="notif-time">Ayer, 16:30 hs</div>
+              </div>
+              <div class="notif-unread"></div>
+            </div>
+            <div class="notif-item">
+              <div class="notif-icon info"><i class="ti ti-info-circle"></i></div>
+              <div class="notif-body">
+                <div class="notif-client">Condominio Pelizzari</div>
+                <div class="notif-text">Notificación — Plan de pagos aprobado</div>
+                <div class="notif-time">Ayer, 11:05 hs</div>
+              </div>
+              <div class="notif-unread"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

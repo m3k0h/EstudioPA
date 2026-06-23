@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertas — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar */
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .topbar-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn { position: relative; width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; transition: border-color 0.2s, color 0.2s; }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    /* ══ FILTROS ══ */
+    .filter-bar {
+      background: #fff; border-bottom: 1px solid #ede9df;
+      padding: 14px 32px; display: flex; align-items: center; gap: 10px;
+      position: sticky; top: 64px; z-index: 15; flex-wrap: wrap;
+    }
+    .filter-select { padding: 8px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; color: #555; background: #fff; cursor: pointer; outline: none; transition: border-color 0.2s; }
+    .filter-select:focus { border-color: #c9a84c; }
+    .filter-sep { width: 1px; height: 22px; background: #ede9df; margin: 0 4px; }
+    .filter-toggle { display: flex; gap: 6px; }
+    .toggle-btn { padding: 7px 14px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #e0d9cc; background: #fff; color: #999; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+    .toggle-btn i { font-size: 14px; }
+    .toggle-btn.active-red   { border-color: #e74c3c; background: rgba(231,76,60,0.07); color: #c0392b; }
+    .toggle-btn.active-gold  { border-color: #c9a84c; background: rgba(201,168,76,0.1); color: #a07c2a; }
+    .toggle-btn.active-grey  { border-color: #aaa;    background: rgba(0,0,0,0.04);     color: #555; }
+    .filter-right { margin-left: auto; }
+    .btn-resolver-todas { padding: 7px 14px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; border: 1.5px solid #e0d9cc; background: #fff; color: #888; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+    .btn-resolver-todas i { font-size: 14px; }
+    .btn-resolver-todas:hover { border-color: #27ae60; color: #27ae60; }
+
+    /* ══ CONTENIDO ══ */
+    .content { padding: 24px 32px; flex: 1; display: flex; flex-direction: column; gap: 28px; }
+
+    /* Sección */
+    .seccion-titulo {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .seccion-titulo .linea { flex: 1; height: 1px; background: currentColor; opacity: 0.15; }
+    .seccion-titulo.critica { color: #e74c3c; }
+    .seccion-titulo.importante { color: #c9a84c; }
+    .seccion-titulo.info { color: #888; }
+    .seccion-count { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 20px; }
+    .critica .seccion-count { background: rgba(231,76,60,0.1); color: #c0392b; }
+    .importante .seccion-count { background: rgba(201,168,76,0.15); color: #a07c2a; }
+    .info .seccion-count { background: rgba(0,0,0,0.06); color: #666; }
+
+    /* Tarjetas de alerta */
+    .alertas-lista { display: flex; flex-direction: column; gap: 8px; }
+
+    .alerta-card {
+      background: #fff; border: 1.5px solid #ede9df; border-radius: 11px;
+      padding: 14px 18px; display: flex; align-items: center; gap: 16px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .alerta-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .alerta-card.resuelta { opacity: 0.45; }
+
+    /* Barra lateral de color */
+    .alerta-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 11px 0 0 11px;
+    }
+    .alerta-card.critica::before  { background: #e74c3c; }
+    .alerta-card.importante::before { background: #c9a84c; }
+    .alerta-card.info::before     { background: #ccc; }
+
+    /* Avatar */
+    .alerta-avatar {
+      width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900;
+    }
+    .alerta-card.critica   .alerta-avatar { background: rgba(231,76,60,0.08);  color: #e74c3c; border: 1.5px solid rgba(231,76,60,0.15); }
+    .alerta-card.importante .alerta-avatar { background: rgba(201,168,76,0.1);  color: #c9a84c; border: 1.5px solid rgba(201,168,76,0.2); }
+    .alerta-card.info       .alerta-avatar { background: rgba(0,0,0,0.04);       color: #888;    border: 1.5px solid #e8e0cc; }
+
+    /* Ícono tipo */
+    .alerta-tipo-icon {
+      width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .alerta-card.critica   .alerta-tipo-icon { background: rgba(231,76,60,0.07);  color: #e74c3c; }
+    .alerta-card.importante .alerta-tipo-icon { background: rgba(201,168,76,0.1);  color: #c9a84c; }
+    .alerta-card.info       .alerta-tipo-icon { background: rgba(0,0,0,0.04);       color: #aaa; }
+
+    .alerta-body { flex: 1; min-width: 0; }
+    .alerta-cliente { font-size: 13px; font-weight: 800; color: #1a1a1a; }
+    .alerta-desc { font-size: 12px; color: #888; margin-top: 2px; font-weight: 500; }
+
+    .alerta-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .alerta-fecha { font-size: 11px; color: #ccc; font-weight: 600; white-space: nowrap; }
+
+    .tipo-badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .tipo-badge.facturacion { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .tipo-badge.vencimiento { background: rgba(201,168,76,0.12); color: #a07c2a; }
+    .tipo-badge.deuda       { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .tipo-badge.arca        { background: rgba(52,152,219,0.1);  color: #1a6fa8; }
+    .tipo-badge.categoria   { background: rgba(39,174,96,0.08);  color: #1e8449; }
+
+    .btn-accion {
+      display: flex; align-items: center; gap: 5px;
+      padding: 6px 14px; border-radius: 7px; border: 1.5px solid #e0d9cc;
+      background: #fff; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700;
+      color: #888; cursor: pointer; white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+    }
+    .btn-accion:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-accion i { font-size: 14px; }
+
+    .btn-resolver {
+      width: 30px; height: 30px; border-radius: 7px; border: 1.5px solid #e0d9cc;
+      background: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: #ccc; cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+    }
+    .btn-resolver:hover { border-color: #27ae60; color: #27ae60; }
+    .alerta-card.resuelta .btn-resolver { border-color: #27ae60; color: #27ae60; background: rgba(39,174,96,0.06); }
+
+    /* Sin resultados */
+    .empty { padding: 48px 20px; text-align: center; background: #fff; border: 1.5px solid #ede9df; border-radius: 12px; }
+    .empty i { font-size: 40px; color: #e0d9cc; }
+    .empty p { font-size: 13px; color: #ccc; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'">
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item" href="clientes.html"><i class="ti ti-users"></i> Clientes</a>
+    <a class="nav-item active" href="alertas.html"><i class="ti ti-bell-ringing"></i> Alertas <span class="nav-badge red">8</span></a>
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item" href="vencimientos.html"><i class="ti ti-calendar-month"></i> Agenda Contable <span class="nav-shortcut" onclick="event.preventDefault();event.stopPropagation();window.location.href='vencimientos.html?v=vencimientos'" title="Ver vencimientos"><i class="ti ti-calendar-due"></i></span></a>
+    <a class="nav-item" href="facturacion.html"><i class="ti ti-file-invoice"></i> Comprobantes</a>
+    <a class="nav-item" href="domicilio.html"><i class="ti ti-mail-opened"></i> Dom. electrónico <span class="nav-badge">3</span></a>
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#"><i class="ti ti-settings"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <div class="topbar">
+    <span class="topbar-title">Alertas</span>
+    <div class="topbar-right">
+      <span class="topbar-date">Lunes 22 de junio de 2026</span>
+      <div class="topbar-icon-btn"><i class="ti ti-bell"></i><span class="topbar-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filter-bar">
+    <select class="filter-select" id="filtro-cliente" onchange="renderAlertas()">
+      <option value="">Todos los clientes</option>
+      <option>Marcelo Perricone</option>
+      <option>DCM Implantes</option>
+      <option>Sistema de Riego</option>
+      <option>Lecumberry y Prandi</option>
+      <option>Electro-fer</option>
+      <option>Siguiendo Trayectoria</option>
+      <option>Chalo SAS</option>
+      <option>Aguilera Antonio</option>
+      <option>Gea Ricardo</option>
+      <option>Condominio Pelizzari</option>
+      <option>HPA Asesores</option>
+    </select>
+
+    <select class="filter-select" id="filtro-tipo" onchange="renderAlertas()">
+      <option value="">Todos los tipos</option>
+      <option value="facturacion">Límite facturación</option>
+      <option value="vencimiento">Vencimiento</option>
+      <option value="deuda">Deuda</option>
+      <option value="arca">Notif. ARCA</option>
+      <option value="categoria">Categorización</option>
+    </select>
+
+    <div class="filter-sep"></div>
+
+    <div class="filter-toggle">
+      <button class="toggle-btn active-red" id="tog-critica" onclick="toggleSeccion('critica')">
+        <i class="ti ti-circle-filled" style="font-size:8px"></i> Críticas
+      </button>
+      <button class="toggle-btn active-gold" id="tog-importante" onclick="toggleSeccion('importante')">
+        <i class="ti ti-circle-filled" style="font-size:8px"></i> Importantes
+      </button>
+      <button class="toggle-btn active-grey" id="tog-info" onclick="toggleSeccion('info')">
+        <i class="ti ti-circle-filled" style="font-size:8px"></i> Informativas
+      </button>
+    </div>
+
+    <div class="filter-right" style="display:flex;align-items:center;gap:8px">
+      <select class="filter-select" id="filtro-orden" onchange="renderAlertas()">
+        <option value="prioridad">Ordenar: Prioridad → Fecha</option>
+        <option value="fecha">Ordenar: Solo por fecha</option>
+      </select>
+      <button class="btn-resolver-todas" onclick="resolverTodas()">
+        <i class="ti ti-checks"></i> Marcar todas como vistas
+      </button>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content" id="contenido"></div>
+
+</div>
+
+<script>
+  const alertas = [
+    { id:1,  urgencia:'critica',    tipo:'facturacion', cliente:'DCM Implantes',        initiales:'DC', icono:'ti-trending-up',  desc:'Facturación del año superó el límite. Se facturaron $18.250.000 sobre un límite de $16.000.000.', fecha:'hoy',     fechaOrden:0, accion:'Ver comprobantes', resuelta:false },
+    { id:2,  urgencia:'critica',    tipo:'vencimiento', cliente:'Electro-fer',           initiales:'EF', icono:'ti-calendar-x',   desc:'Vence hoy la presentación DDJJ IVA Mayo 2026 (CUIT terminado en 0-1). También F931 SUSS.',     fecha:'hoy',     fechaOrden:0, accion:'Ver cliente',      resuelta:false },
+    { id:3,  urgencia:'critica',    tipo:'deuda',       cliente:'Chalo SAS',             initiales:'CH', icono:'ti-receipt-off',  desc:'Deuda registrada en AFIP. Se detectó un saldo pendiente de $87.400.',                            fecha:'20 jun',  fechaOrden:2, accion:'Ver cliente',      resuelta:false },
+    { id:4,  urgencia:'importante', tipo:'facturacion', cliente:'Sistema de Riego',      initiales:'SR', icono:'ti-trending-up',  desc:'Facturación alcanzó el 84% del límite anual de Monotributo Cat. G ($15.100.000 / $18.000.000).', fecha:'hoy',     fechaOrden:0, accion:'Ver comprobantes', resuelta:false },
+    { id:5,  urgencia:'importante', tipo:'vencimiento', cliente:'Lecumberry y Prandi',   initiales:'LP', icono:'ti-calendar-due', desc:'Vence mañana la presentación de DDJJ IVA Mayo 2026 (CUIT terminado en 2-3).',                    fecha:'mañana',  fechaOrden:1, accion:'Ver cliente',      resuelta:false },
+    { id:6,  urgencia:'importante', tipo:'vencimiento', cliente:'Siguiendo Trayectoria', initiales:'ST', icono:'ti-calendar-due', desc:'Vence mañana la presentación de recategorización semestral Monotributo (período ene–jun 2026).', fecha:'mañana',  fechaOrden:1, accion:'Ver cliente',      resuelta:false },
+    { id:7,  urgencia:'info',       tipo:'arca',        cliente:'Marcelo Perricone',     initiales:'MP', icono:'ti-mail',         desc:'Nueva notificación en el Domicilio Fiscal Electrónico sin leer.',                                fecha:'19 jun',  fechaOrden:3, accion:'Ver notif.',       resuelta:false },
+    { id:8,  urgencia:'info',       tipo:'arca',        cliente:'Aguilera Antonio',      initiales:'AA', icono:'ti-mail',         desc:'Nueva notificación en el Domicilio Fiscal Electrónico sin leer.',                                fecha:'18 jun',  fechaOrden:4, accion:'Ver notif.',       resuelta:false },
+    { id:9,  urgencia:'info',       tipo:'arca',        cliente:'Condominio Pelizzari',  initiales:'CP', icono:'ti-mail',         desc:'Nueva notificación en el Domicilio Fiscal Electrónico sin leer.',                                fecha:'17 jun',  fechaOrden:5, accion:'Ver notif.',       resuelta:false },
+    { id:10, urgencia:'info',       tipo:'categoria',   cliente:'Gea Ricardo',           initiales:'GR', icono:'ti-refresh',      desc:'Período de recategorización de Monotributo en curso. Revisar facturación semestral.',             fecha:'15 jun',  fechaOrden:6, accion:'Ver comprobantes', resuelta:false },
+    { id:11, urgencia:'info',       tipo:'categoria',   cliente:'HPA Asesores',          initiales:'HA', icono:'ti-refresh',      desc:'Período de recategorización de Monotributo en curso. Revisar facturación semestral.',             fecha:'15 jun',  fechaOrden:6, accion:'Ver comprobantes', resuelta:false },
+  ];
+
+  const urgenciaOrden = { critica: 0, importante: 1, info: 2 };
+  const seccionesVisibles = { critica: true, importante: true, info: true };
+
+  function tipoBadgeHTML(tipo) {
+    const map = {
+      facturacion: ['Límite facturación', 'facturacion'],
+      vencimiento: ['Vencimiento',        'vencimiento'],
+      deuda:       ['Deuda AFIP',         'deuda'],
+      arca:        ['Notif. ARCA',        'arca'],
+      categoria:   ['Categorización',     'categoria'],
+    };
+    const [label, cls] = map[tipo] || [tipo, 'arca'];
+    return `<span class="tipo-badge ${cls}">${label}</span>`;
+  }
+
+  function fechaHTML(fecha) {
+    if (fecha === 'hoy')    return `<span style="color:#e74c3c;font-weight:700;font-size:11px">Hoy</span>`;
+    if (fecha === 'mañana') return `<span style="color:#c9a84c;font-weight:700;font-size:11px">Mañana</span>`;
+    return `<span class="alerta-fecha">${fecha}</span>`;
+  }
+
+  function cardHTML(a, cls) {
+    return `
+      <div class="alerta-card ${cls}${a.resuelta ? ' resuelta' : ''}" id="card-${a.id}">
+        <div class="alerta-avatar">${a.initiales}</div>
+        <div class="alerta-tipo-icon"><i class="ti ${a.icono}"></i></div>
+        <div class="alerta-body">
+          <div class="alerta-cliente">${a.cliente}</div>
+          <div class="alerta-desc">${a.desc}</div>
+        </div>
+        <div class="alerta-meta">
+          ${tipoBadgeHTML(a.tipo)}
+          ${fechaHTML(a.fecha)}
+          <button class="btn-accion"><i class="ti ti-arrow-right"></i> ${a.accion}</button>
+          <button class="btn-resolver" onclick="resolver(${a.id})" title="${a.resuelta ? 'Marcar como pendiente' : 'Marcar como vista'}">
+            <i class="ti ${a.resuelta ? 'ti-circle-check-filled' : 'ti-circle-check'}"></i>
+          </button>
+        </div>
+      </div>`;
+  }
+
+  function renderAlertas() {
+    const cliente = document.getElementById('filtro-cliente').value;
+    const tipo    = document.getElementById('filtro-tipo').value;
+    const orden   = document.getElementById('filtro-orden').value;
+
+    let filtradas = alertas.filter(a =>
+      (!cliente || a.cliente === cliente) &&
+      (!tipo    || a.tipo    === tipo)
+    );
+
+    let html = '';
+
+    if (orden === 'fecha') {
+      // Lista plana ordenada solo por fecha
+      filtradas = filtradas.slice().sort((a, b) => a.fechaOrden - b.fechaOrden);
+      if (!filtradas.length) {
+        html = `<div class="empty"><i class="ti ti-bell-off"></i><p>No hay alertas con ese criterio.</p></div>`;
+      } else {
+        html = `<div class="alertas-lista">${filtradas.map(a => {
+          const cls = a.urgencia;
+          return cardHTML(a, cls);
+        }).join('')}</div>`;
+      }
+    } else {
+      // Agrupado por prioridad, dentro de cada grupo ordenado por fecha
+      const config = [
+        { key: 'critica',    label: 'Críticas',    cls: 'critica' },
+        { key: 'importante', label: 'Importantes',  cls: 'importante' },
+        { key: 'info',       label: 'Informativas', cls: 'info' },
+      ];
+      config.forEach(({ key, label, cls }) => {
+        if (!seccionesVisibles[key]) return;
+        const lista = filtradas
+          .filter(a => a.urgencia === key)
+          .sort((a, b) => a.fechaOrden - b.fechaOrden);
+        if (!lista.length) return;
+        html += `
+          <div>
+            <div class="seccion-titulo ${cls}">
+              ${label}
+              <span class="seccion-count">${lista.length}</span>
+              <span class="linea"></span>
+            </div>
+            <div class="alertas-lista">${lista.map(a => cardHTML(a, cls)).join('')}</div>
+          </div>`;
+      });
+      if (!html) html = `<div class="empty"><i class="ti ti-bell-off"></i><p>No hay alertas con ese criterio.</p></div>`;
+    }
+
+    document.getElementById('contenido').innerHTML = html;
+  }
+
+  function resolver(id) {
+    const a = alertas.find(x => x.id === id);
+    if (a) { a.resuelta = !a.resuelta; renderAlertas(); }
+  }
+
+  function resolverTodas() {
+    alertas.forEach(a => a.resuelta = true);
+    renderAlertas();
+  }
+
+  function toggleSeccion(key) {
+    seccionesVisibles[key] = !seccionesVisibles[key];
+    const clsMap = { critica: 'active-red', importante: 'active-gold', info: 'active-grey' };
+    const btn = document.getElementById('tog-' + key);
+    btn.classList.toggle(clsMap[key], seccionesVisibles[key]);
+    renderAlertas();
+  }
+
+  renderAlertas();
+</script>
+</body>
+</html>

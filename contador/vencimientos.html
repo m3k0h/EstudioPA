@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario Contable — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .topbar-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn { position: relative; width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; transition: border-color 0.2s, color 0.2s; }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    /* Toggle vista */
+    .view-toggle { display: flex; background: #f5f1e8; border-radius: 8px; padding: 3px; gap: 2px; }
+    .view-btn { padding: 5px 14px; border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: #aaa; transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+    .view-btn i { font-size: 14px; }
+    .view-btn.active { background: #fff; color: #1a1a1a; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+    .btn-agregar { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; background: #c9a84c; border: none; color: #fff; transition: background 0.15s; }
+    .btn-agregar:hover { background: #b8963e; }
+    .btn-agregar i { font-size: 16px; }
+
+    /* ══ CONTENIDO ══ */
+    .content { padding: 24px 32px; flex: 1; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ══ VISTA CALENDARIO ══ */
+    .cal-layout { display: flex; gap: 20px; align-items: flex-start; }
+
+    .cal-panel { background: #fff; border: 1.5px solid #ede9df; border-radius: 14px; overflow: hidden; flex-shrink: 0; width: 460px; }
+    .cal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #f0ece3; }
+    .cal-mes { font-size: 15px; font-weight: 900; color: #1a1a1a; }
+    .cal-nav { display: flex; gap: 4px; }
+    .cal-nav-btn { width: 30px; height: 30px; border-radius: 7px; border: 1.5px solid #e0d9cc; background: #fff; color: #888; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+    .cal-nav-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+
+    .cal-grid { padding: 12px 16px 16px; }
+    .cal-dias-semana { display: grid; grid-template-columns: repeat(7, 1fr); margin-bottom: 6px; }
+    .cal-dia-label { text-align: center; font-size: 10px; font-weight: 800; color: #ccc; letter-spacing: 1px; text-transform: uppercase; padding: 4px 0; }
+    .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+    .cal-dia {
+      aspect-ratio: 1; border-radius: 8px; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; padding-top: 5px; gap: 3px;
+      cursor: default; transition: background 0.15s; position: relative;
+      font-size: 12px; font-weight: 600; color: #555;
+    }
+    .cal-dia.otro-mes { color: #ddd; }
+    .cal-dia.tiene-eventos { cursor: pointer; }
+    .cal-dia.tiene-eventos:hover { background: #faf8f3; }
+    .cal-dia.hoy .cal-dia-num { background: #1a1a1a; color: #fff; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .cal-dia.seleccionado { background: rgba(201,168,76,0.08); }
+    .cal-dia-num { line-height: 1; }
+    .cal-dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; max-width: 32px; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .cal-dot.critico    { background: #e74c3c; }
+    .cal-dot.importante { background: #c9a84c; }
+    .cal-dot.recordatorio { background: #3498db; }
+    .cal-dot.normal     { background: #bbb; }
+
+    /* Leyenda */
+    .cal-leyenda { display: flex; gap: 14px; padding: 10px 20px; border-top: 1px solid #f0ece3; flex-wrap: wrap; }
+    .ley-item { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: #aaa; }
+    .ley-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Panel de detalle del día */
+    .dia-detalle { flex: 1; }
+    .dia-detalle-vacio { background: #fff; border: 1.5px solid #ede9df; border-radius: 14px; padding: 48px 20px; text-align: center; }
+    .dia-detalle-vacio i { font-size: 36px; color: #e0d9cc; }
+    .dia-detalle-vacio p { font-size: 12px; color: #ccc; margin-top: 8px; }
+
+    .dia-titulo { font-size: 13px; font-weight: 800; color: #1a1a1a; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .dia-titulo span { font-size: 11px; font-weight: 600; color: #bbb; }
+
+    .evento-card {
+      background: #fff; border: 1.5px solid #ede9df; border-radius: 10px;
+      padding: 13px 16px; margin-bottom: 8px; position: relative; overflow: hidden;
+    }
+    .evento-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    .evento-card.critico::before    { background: #e74c3c; }
+    .evento-card.importante::before { background: #c9a84c; }
+    .evento-card.recordatorio::before { background: #3498db; }
+    .evento-card.normal::before     { background: #bbb; }
+
+    .evento-tipo { font-size: 9px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .evento-card.critico    .evento-tipo { color: #e74c3c; }
+    .evento-card.importante .evento-tipo { color: #c9a84c; }
+    .evento-card.recordatorio .evento-tipo { color: #3498db; }
+    .evento-card.normal     .evento-tipo { color: #bbb; }
+
+    .evento-nombre { font-size: 13px; font-weight: 800; color: #1a1a1a; }
+    .evento-desc   { font-size: 11px; color: #aaa; margin-top: 3px; font-weight: 500; }
+    .evento-clientes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .cli-chip { display: inline-flex; align-items: center; padding: 2px 8px; background: #f5f1e8; border-radius: 20px; font-size: 10px; font-weight: 700; color: #888; }
+
+    .evento-acciones { display: flex; gap: 6px; margin-top: 10px; }
+    .btn-ev { padding: 5px 12px; border-radius: 6px; border: 1.5px solid #e0d9cc; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; color: #888; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+    .btn-ev:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-ev i { font-size: 13px; }
+    .btn-ev-del:hover { border-color: #e74c3c !important; color: #e74c3c !important; }
+
+    /* ══ VISTA LISTA ══ */
+    .lista-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .lista-filtros { display: flex; gap: 8px; }
+    .filter-select { padding: 8px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; color: #555; background: #fff; cursor: pointer; outline: none; transition: border-color 0.2s; }
+    .filter-select:focus { border-color: #c9a84c; }
+
+    .grupo-fecha { margin-bottom: 24px; }
+    .grupo-header { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .fecha-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; }
+    .fecha-pill i { font-size: 14px; }
+    .fecha-pill.hoy    { background: rgba(231,76,60,0.1);  color: #c0392b; }
+    .fecha-pill.manana { background: rgba(201,168,76,0.15); color: #a07c2a; }
+    .fecha-pill.proximos { background: rgba(0,0,0,0.05);   color: #666; }
+    .grupo-linea { flex: 1; height: 1px; background: #ede9df; }
+
+    .venc-card { background: #fff; border: 1.5px solid #ede9df; border-radius: 11px; display: flex; overflow: hidden; transition: box-shadow 0.15s; }
+    .venc-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+    .venc-card + .venc-card { margin-top: 7px; }
+    .venc-color-bar { width: 4px; flex-shrink: 0; }
+    .venc-card.hoy    .venc-color-bar { background: #e74c3c; }
+    .venc-card.manana .venc-color-bar { background: #c9a84c; }
+    .venc-card.futuro .venc-color-bar { background: #ddd; }
+    .venc-inner { display: flex; align-items: center; gap: 16px; padding: 13px 18px; flex: 1; }
+    .fecha-box { width: 46px; flex-shrink: 0; text-align: center; background: #faf8f3; border: 1.5px solid #ede9df; border-radius: 9px; padding: 6px 4px; }
+    .venc-card.hoy    .fecha-box { background: rgba(231,76,60,0.06);  border-color: rgba(231,76,60,0.15); }
+    .venc-card.manana .fecha-box { background: rgba(201,168,76,0.08); border-color: rgba(201,168,76,0.2); }
+    .fecha-dia { font-size: 18px; font-weight: 900; line-height: 1; }
+    .fecha-mes { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .venc-card.hoy    .fecha-dia, .venc-card.hoy    .fecha-mes { color: #e74c3c; }
+    .venc-card.manana .fecha-dia, .venc-card.manana .fecha-mes { color: #c9a84c; }
+    .venc-card.futuro .fecha-dia, .venc-card.futuro .fecha-mes { color: #aaa; }
+    .venc-body { flex: 1; }
+    .venc-impuesto { font-size: 13px; font-weight: 800; color: #1a1a1a; }
+    .venc-desc { font-size: 11px; color: #aaa; margin-top: 2px; font-weight: 500; }
+    .venc-clientes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .estado-badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .estado-badge.hoy    { background: rgba(231,76,60,0.08); color: #c0392b; }
+    .estado-badge.manana { background: rgba(201,168,76,0.1); color: #a07c2a; }
+    .estado-badge.futuro { background: rgba(0,0,0,0.05);     color: #888; }
+
+    /* ══ MODAL RECORDATORIO ══ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(26,26,26,0.5); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(2px); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: #fff; border-radius: 14px; width: 460px; max-width: calc(100vw - 40px); box-shadow: 0 20px 60px rgba(0,0,0,0.18); transform: translateY(10px); transition: transform 0.2s; overflow: hidden; }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header { display: flex; align-items: center; gap: 14px; padding: 20px 24px; border-bottom: 1px solid #f0ece3; }
+    .modal-icon { width: 38px; height: 38px; border-radius: 9px; background: rgba(201,168,76,0.1); border: 1.5px solid rgba(201,168,76,0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .modal-icon i { font-size: 20px; color: #c9a84c; }
+    .modal-title { font-size: 14px; font-weight: 800; color: #1a1a1a; flex: 1; }
+    .modal-close { width: 28px; height: 28px; border-radius: 6px; border: none; background: #f5f1e8; color: #888; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-close:hover { background: #ede9df; }
+    .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 11px; font-weight: 700; color: #777; display: flex; align-items: center; gap: 4px; }
+    .form-label .req { color: #e74c3c; }
+    .form-input, .form-select, .form-textarea { padding: 9px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 13px; color: #333; background: #fff; outline: none; transition: border-color 0.2s; width: 100%; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #c9a84c; }
+    .form-textarea { resize: vertical; min-height: 72px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .importancia-opts { display: flex; gap: 8px; }
+    .imp-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid #e0d9cc; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.15s; }
+    .imp-btn.alta   { color: #888; }
+    .imp-btn.media  { color: #888; }
+    .imp-btn.baja   { color: #888; }
+    .imp-btn.alta.sel   { background: rgba(231,76,60,0.08);  border-color: #e74c3c; color: #c0392b; }
+    .imp-btn.media.sel  { background: rgba(201,168,76,0.1);  border-color: #c9a84c; color: #a07c2a; }
+    .imp-btn.baja.sel   { background: rgba(52,152,219,0.08); border-color: #3498db; color: #1a6fa8; }
+    .modal-footer { padding: 14px 24px; border-top: 1px solid #f0ece3; display: flex; justify-content: flex-end; gap: 8px; }
+    .btn-cancel { padding: 8px 16px; border-radius: 8px; background: #f5f1e8; border: none; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: #888; cursor: pointer; }
+    .btn-cancel:hover { background: #ede9df; }
+    .btn-guardar { padding: 8px 20px; border-radius: 8px; background: #c9a84c; border: none; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
+    .btn-guardar:hover { background: #b8963e; }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'">
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item" href="clientes.html"><i class="ti ti-users"></i> Clientes</a>
+    <a class="nav-item" href="alertas.html"><i class="ti ti-bell-ringing"></i> Alertas <span class="nav-badge red">8</span></a>
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item active" href="vencimientos.html"><i class="ti ti-calendar-month"></i> Agenda Contable</a>
+    <a class="nav-item" href="facturacion.html"><i class="ti ti-file-invoice"></i> Comprobantes</a>
+    <a class="nav-item" href="domicilio.html"><i class="ti ti-mail-opened"></i> Dom. electrónico <span class="nav-badge">3</span></a>
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#"><i class="ti ti-settings"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title">Calendario Contable</span>
+    <div class="topbar-right">
+      <div class="view-toggle">
+        <button class="view-btn active" id="btn-cal" onclick="setVista('calendario')"><i class="ti ti-calendar-month"></i> Calendario</button>
+        <button class="view-btn" id="btn-venc" onclick="setVista('vencimientos')"><i class="ti ti-calendar-due"></i> Vencimientos</button>
+        <button class="view-btn" id="btn-lista" onclick="setVista('lista')"><i class="ti ti-bookmark"></i> Recordatorios</button>
+      </div>
+      <button class="btn-agregar" onclick="abrirModal()"><i class="ti ti-plus"></i> Agregar recordatorio</button>
+      <span class="topbar-date">Lunes 23 de junio de 2026</span>
+      <div class="topbar-icon-btn"><i class="ti ti-bell"></i><span class="topbar-dot"></span></div>
+    </div>
+  </div>
+
+  <div class="content" id="content-area"></div>
+</div>
+
+<!-- Modal recordatorio -->
+<div class="modal-overlay" id="modal-rec" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon"><i class="ti ti-bookmark-plus"></i></div>
+      <div class="modal-title">Agregar recordatorio</div>
+      <button class="modal-close" onclick="cerrarModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-field">
+        <label class="form-label">Título <span class="req">*</span></label>
+        <input class="form-input" id="rec-titulo" type="text" placeholder="Ej: Reunión con cliente, recordar enviar F931…">
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-label">Fecha <span class="req">*</span></label>
+          <input class="form-input" id="rec-fecha" type="date">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Cliente (opcional)</label>
+          <select class="form-select" id="rec-cliente">
+            <option value="">— Ninguno —</option>
+            <option>Marcelo Perricone</option>
+            <option>DCM Implantes</option>
+            <option>Sistema de Riego</option>
+            <option>Lecumberry y Prandi</option>
+            <option>Electro-fer</option>
+            <option>Siguiendo Trayectoria</option>
+            <option>Chalo SAS</option>
+            <option>Aguilera Antonio</option>
+            <option>Gea Ricardo</option>
+            <option>Condominio Pelizzari</option>
+            <option>HPA Asesores</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Importancia</label>
+        <div class="importancia-opts">
+          <button class="imp-btn alta sel" id="imp-alta" onclick="selImp('alta')">Alta</button>
+          <button class="imp-btn media" id="imp-media" onclick="selImp('media')">Media</button>
+          <button class="imp-btn baja" id="imp-baja" onclick="selImp('baja')">Baja</button>
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Descripción (opcional)</label>
+        <textarea class="form-textarea" id="rec-desc" placeholder="Detalle del recordatorio…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-guardar" onclick="guardarRecordatorio()"><i class="ti ti-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ══ DATOS ══
+  const vencimientosFijos = [
+    { id:'v1', tipo:'venc', urgencia:'critico',    dia:22, mes:6, anio:2026,
+      nombre:'Presentación DDJJ IVA — Mayo 2026',
+      desc:'Responsables Inscriptos con CUIT terminado en 0-1.',
+      clientes:['Electro-fer', 'DCM Implantes'] },
+    { id:'v2', tipo:'venc', urgencia:'critico',    dia:22, mes:6, anio:2026,
+      nombre:'Presentación F931 (SUSS) — Mayo 2026',
+      desc:'Declaración jurada de cargas sociales.',
+      clientes:['Lecumberry y Prandi', 'Chalo SAS', 'HPA Asesores'] },
+    { id:'v3', tipo:'venc', urgencia:'importante', dia:23, mes:6, anio:2026,
+      nombre:'Presentación DDJJ IVA — Mayo 2026',
+      desc:'Responsables Inscriptos con CUIT terminado en 2-3.',
+      clientes:['Lecumberry y Prandi', 'Condominio Pelizzari'] },
+    { id:'v4', tipo:'venc', urgencia:'importante', dia:23, mes:6, anio:2026,
+      nombre:'Presentación Monotributo — recategorización semestral',
+      desc:'Período enero–junio 2026. Plazo final de presentación.',
+      clientes:['Marcelo Perricone', 'Sistema de Riego', 'Siguiendo Trayectoria', 'Gea Ricardo'] },
+    { id:'v5', tipo:'venc', urgencia:'normal',     dia:25, mes:6, anio:2026,
+      nombre:'Presentación DDJJ IVA — Mayo 2026',
+      desc:'Responsables Inscriptos con CUIT terminado en 4-5.',
+      clientes:['HPA Asesores', 'Chalo SAS'] },
+    { id:'v6', tipo:'venc', urgencia:'normal',     dia:26, mes:6, anio:2026,
+      nombre:'Presentación DDJJ IVA — Mayo 2026',
+      desc:'Responsables Inscriptos con CUIT terminado en 6-7.',
+      clientes:['Lecumberry y Prandi'] },
+    { id:'v7', tipo:'venc', urgencia:'normal',     dia:28, mes:6, anio:2026,
+      nombre:'Presentación DDJJ Autónomos — Mayo 2026',
+      desc:'Trabajadores autónomos — declaración mensual.',
+      clientes:['Aguilera Antonio'] },
+    { id:'v8', tipo:'venc', urgencia:'normal',     dia:30, mes:6, anio:2026,
+      nombre:'Presentación DDJJ IIBB Córdoba — Mayo 2026',
+      desc:'Anticipo mensual Ingresos Brutos Córdoba.',
+      clientes:['DCM Implantes','Electro-fer','Lecumberry y Prandi','Chalo SAS'] },
+    { id:'v9', tipo:'venc', urgencia:'normal',     dia:30, mes:6, anio:2026,
+      nombre:'Presentación DDJJ Ganancias — anticipo bimestral',
+      desc:'Segundo anticipo bimestral del ejercicio 2026.',
+      clientes:['DCM Implantes','HPA Asesores'] },
+    { id:'v10', tipo:'venc', urgencia:'normal',    dia:10, mes:7, anio:2026,
+      nombre:'Presentación DDJJ IVA — Junio 2026',
+      desc:'Responsables Inscriptos con CUIT terminado en 0-1.',
+      clientes:['Electro-fer', 'DCM Implantes'] },
+    { id:'v11', tipo:'venc', urgencia:'normal',    dia:10, mes:7, anio:2026,
+      nombre:'Presentación F931 (SUSS) — Junio 2026',
+      desc:'Declaración jurada de cargas sociales.',
+      clientes:['Lecumberry y Prandi', 'Chalo SAS', 'HPA Asesores'] },
+  ];
+
+  let recordatorios = [];
+  let recIdCounter = 1;
+  let vistaActual = 'calendario';
+  let mesActual = 5; // 0-indexed: 5 = junio
+  let anioActual = 2026;
+  let diaSeleccionado = null;
+  let impSeleccionada = 'alta';
+
+  const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const DIAS_SEM = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+
+  function todosEventos() {
+    return [...vencimientosFijos, ...recordatorios];
+  }
+
+  function eventosDelDia(dia, mes, anio) {
+    return todosEventos().filter(e => e.dia === dia && e.mes === mes+1 && e.anio === anio);
+  }
+
+  function urgenciaCls(urgencia) {
+    if (urgencia === 'critico')    return 'critico';
+    if (urgencia === 'importante') return 'importante';
+    if (urgencia === 'alta')       return 'critico';
+    if (urgencia === 'media')      return 'importante';
+    if (urgencia === 'baja')       return 'recordatorio';
+    if (urgencia === 'recordatorio') return 'recordatorio';
+    return 'normal';
+  }
+
+  function dotCls(urgencia) {
+    if (urgencia === 'critico' || urgencia === 'alta')   return 'critico';
+    if (urgencia === 'importante' || urgencia === 'media') return 'importante';
+    if (urgencia === 'baja' || urgencia === 'recordatorio') return 'recordatorio';
+    return 'normal';
+  }
+
+  // ── CALENDARIO ──
+  function renderCalendario() {
+    const hoy = new Date();
+    const primerDia = new Date(anioActual, mesActual, 1);
+    const ultimoDia = new Date(anioActual, mesActual + 1, 0);
+    const diaInicio = (primerDia.getDay() + 6) % 7; // lunes=0
+    const totalDias = ultimoDia.getDate();
+
+    let celdasHTML = '';
+    // celdas vacías antes del primer día
+    for (let i = 0; i < diaInicio; i++) {
+      const dMes = new Date(anioActual, mesActual, -diaInicio + i + 1);
+      celdasHTML += `<div class="cal-dia otro-mes"><span class="cal-dia-num">${dMes.getDate()}</span></div>`;
+    }
+
+    for (let d = 1; d <= totalDias; d++) {
+      const eventos = eventosDelDia(d, mesActual, anioActual);
+      const esHoy = hoy.getDate() === d && hoy.getMonth() === mesActual && hoy.getFullYear() === anioActual;
+      const esSel = diaSeleccionado === d;
+      const tieneEv = eventos.length > 0;
+
+      const dots = eventos.slice(0, 4).map(e =>
+        `<span class="cal-dot ${dotCls(e.urgencia)}"></span>`
+      ).join('');
+
+      celdasHTML += `
+        <div class="cal-dia ${esHoy ? 'hoy' : ''} ${esSel ? 'seleccionado' : ''} ${tieneEv ? 'tiene-eventos' : ''}"
+             onclick="${tieneEv ? `selDia(${d})` : ''}">
+          <span class="cal-dia-num">${d}</span>
+          ${dots ? `<div class="cal-dots">${dots}</div>` : ''}
+        </div>`;
+    }
+
+    // celdas vacías al final
+    const restantes = (7 - ((diaInicio + totalDias) % 7)) % 7;
+    for (let i = 1; i <= restantes; i++) {
+      celdasHTML += `<div class="cal-dia otro-mes"><span class="cal-dia-num">${i}</span></div>`;
+    }
+
+    const detalleHTML = diaSeleccionado
+      ? renderDetalleDia(diaSeleccionado)
+      : `<div class="dia-detalle-vacio"><i class="ti ti-hand-click"></i><p>Hacé click en un día con eventos para ver el detalle</p></div>`;
+
+    return `
+      <div class="cal-layout">
+        <div class="cal-panel">
+          <div class="cal-header">
+            <button class="cal-nav-btn" onclick="cambiarMes(-1)"><i class="ti ti-chevron-left"></i></button>
+            <span class="cal-mes">${MESES[mesActual]} ${anioActual}</span>
+            <button class="cal-nav-btn" onclick="cambiarMes(1)"><i class="ti ti-chevron-right"></i></button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-dias-semana">
+              ${DIAS_SEM.map(d => `<div class="cal-dia-label">${d}</div>`).join('')}
+            </div>
+            <div class="cal-dias">${celdasHTML}</div>
+          </div>
+          <div class="cal-leyenda">
+            <div class="ley-item"><span class="ley-dot" style="background:#e74c3c"></span> Crítico</div>
+            <div class="ley-item"><span class="ley-dot" style="background:#c9a84c"></span> Importante</div>
+            <div class="ley-item"><span class="ley-dot" style="background:#3498db"></span> Recordatorio</div>
+            <div class="ley-item"><span class="ley-dot" style="background:#bbb"></span> Normal</div>
+          </div>
+        </div>
+        <div class="dia-detalle">${detalleHTML}</div>
+      </div>`;
+  }
+
+  function renderDetalleDia(dia) {
+    const eventos = eventosDelDia(dia, mesActual, anioActual);
+    const label = `${dia} de ${MESES[mesActual]} de ${anioActual}`;
+    return `
+      <div class="dia-titulo">${label} <span>${eventos.length} evento${eventos.length !== 1 ? 's' : ''}</span></div>
+      ${eventos.map(e => {
+        const cls = urgenciaCls(e.urgencia);
+        const tipoLabel = e.tipo === 'recordatorio' ? 'Recordatorio' : 'Presentación DDJJ';
+        const clientesHTML = (e.clientes||[]).length
+          ? `<div class="evento-clientes">${e.clientes.map(c => `<span class="cli-chip">${c}</span>`).join('')}</div>` : '';
+        const delBtn = e.tipo === 'recordatorio'
+          ? `<button class="btn-ev btn-ev-del" onclick="eliminarRec('${e.id}')"><i class="ti ti-trash"></i> Eliminar</button>` : '';
+        return `
+          <div class="evento-card ${cls}">
+            <div class="evento-tipo">${tipoLabel}</div>
+            <div class="evento-nombre">${e.nombre}</div>
+            ${e.desc ? `<div class="evento-desc">${e.desc}</div>` : ''}
+            ${clientesHTML}
+            <div class="evento-acciones">
+              <button class="btn-ev"><i class="ti ti-arrow-right"></i> Ver clientes</button>
+              ${delBtn}
+            </div>
+          </div>`;
+      }).join('')}`;
+  }
+
+  // ── HELPER lista genérica ──
+  function renderListaEventos(fuente) {
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    const manana = new Date(hoy); manana.setDate(hoy.getDate()+1);
+
+    const todos = fuente.slice().sort((a,b) => {
+      const da = new Date(a.anio, a.mes-1, a.dia);
+      const db = new Date(b.anio, b.mes-1, b.dia);
+      return da - db;
+    });
+
+    function urgGroup(e) {
+      const d = new Date(e.anio, e.mes-1, e.dia); d.setHours(0,0,0,0);
+      if (+d === +hoy)    return 'hoy';
+      if (+d === +manana) return 'manana';
+      return 'futuro';
+    }
+
+    const grupos = [
+      { key:'hoy',    label:'Hoy',      icono:'ti-calendar-x',  pill:'hoy'     },
+      { key:'manana', label:'Mañana',   icono:'ti-calendar-due', pill:'manana'  },
+      { key:'futuro', label:'Próximos', icono:'ti-calendar',     pill:'proximos'},
+    ];
+
+    let html = '';
+    grupos.forEach(g => {
+      const items = todos.filter(e => urgGroup(e) === g.key);
+      if (!items.length) return;
+      html += `
+        <div class="grupo-fecha">
+          <div class="grupo-header">
+            <span class="fecha-pill ${g.pill}"><i class="ti ${g.icono}"></i>${g.label}</span>
+            <span class="grupo-linea"></span>
+          </div>
+          ${items.map(e => {
+            const dia = String(e.dia).padStart(2,'0');
+            const mesLabel = MESES[e.mes-1].substring(0,3).toUpperCase();
+            const clisHTML = (e.clientes||[]).map(c=>`<span class="cli-chip">${c}</span>`).join('');
+            const estadoBadge = g.key === 'hoy'
+              ? `<span class="estado-badge hoy"><i class="ti ti-alert-circle"></i> Vence hoy</span>`
+              : g.key === 'manana'
+              ? `<span class="estado-badge manana"><i class="ti ti-clock"></i> Vence mañana</span>`
+              : `<span class="estado-badge futuro"><i class="ti ti-calendar"></i> ${dia} ${mesLabel}</span>`;
+            const delBtn = e.tipo === 'recordatorio'
+              ? `<button style="margin-left:8px;padding:5px 10px;border-radius:6px;border:1.5px solid #e0d9cc;background:#fff;font-family:'Montserrat',sans-serif;font-size:11px;font-weight:700;color:#ccc;cursor:pointer" onmouseover="this.style.borderColor='#e74c3c';this.style.color='#e74c3c'" onmouseout="this.style.borderColor='#e0d9cc';this.style.color='#ccc'" onclick="eliminarRec('${e.id}')"><i class="ti ti-trash"></i></button>` : '';
+            return `
+              <div class="venc-card ${g.key}">
+                <div class="venc-color-bar"></div>
+                <div class="venc-inner">
+                  <div class="fecha-box"><div class="fecha-dia">${dia}</div><div class="fecha-mes">${mesLabel}</div></div>
+                  <div class="venc-body">
+                    <div class="venc-impuesto">${e.nombre}</div>
+                    ${e.desc ? `<div class="venc-desc">${e.desc}</div>` : ''}
+                    <div class="venc-clientes">${clisHTML}</div>
+                  </div>
+                  ${estadoBadge}
+                  ${delBtn}
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    });
+
+    if (!html) html = `<div style="text-align:center;padding:48px;color:#ccc;font-size:13px"><i class="ti ti-calendar-off" style="font-size:36px;display:block;margin-bottom:8px"></i>No hay elementos para mostrar.</div>`;
+    return html;
+  }
+
+  // ── VENCIMIENTOS fijos ──
+  function renderVencimientos() {
+    return renderListaEventos(vencimientosFijos);
+  }
+
+  // ── RECORDATORIOS manuales ──
+  function renderLista() {
+    if (!recordatorios.length) {
+      return `<div style="text-align:center;padding:60px;color:#ccc;font-size:13px"><i class="ti ti-bookmark-off" style="font-size:40px;display:block;margin-bottom:10px"></i>No hay recordatorios agregados todavía.<br><br><button onclick="abrirModal()" style="margin-top:8px;padding:9px 20px;border-radius:8px;background:#c9a84c;border:none;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;color:#fff;cursor:pointer"><i class="ti ti-plus"></i> Agregar recordatorio</button></div>`;
+    }
+    return renderListaEventos(recordatorios);
+  }
+
+  function renderAll() {
+    const area = document.getElementById('content-area');
+    if (vistaActual === 'calendario')   area.innerHTML = renderCalendario();
+    else if (vistaActual === 'vencimientos') area.innerHTML = renderVencimientos();
+    else area.innerHTML = renderLista();
+  }
+
+  function setVista(v) {
+    vistaActual = v;
+    document.getElementById('btn-cal').classList.toggle('active',  v === 'calendario');
+    document.getElementById('btn-venc').classList.toggle('active', v === 'vencimientos');
+    document.getElementById('btn-lista').classList.toggle('active', v === 'lista');
+    renderAll();
+  }
+
+  function cambiarMes(delta) {
+    mesActual += delta;
+    if (mesActual > 11) { mesActual = 0; anioActual++; }
+    if (mesActual < 0)  { mesActual = 11; anioActual--; }
+    diaSeleccionado = null;
+    renderAll();
+  }
+
+  function selDia(d) {
+    diaSeleccionado = diaSeleccionado === d ? null : d;
+    renderAll();
+  }
+
+  // ── MODAL ──
+  function abrirModal() {
+    impSeleccionada = 'alta';
+    ['alta','media','baja'].forEach(i => {
+      const btn = document.getElementById('imp-' + i);
+      btn.className = `imp-btn ${i}${i === 'alta' ? ' sel' : ''}`;
+    });
+    document.getElementById('rec-titulo').value = '';
+    document.getElementById('rec-fecha').value = '';
+    document.getElementById('rec-cliente').value = '';
+    document.getElementById('rec-desc').value = '';
+    document.getElementById('modal-rec').classList.add('open');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal-rec').classList.remove('open');
+  }
+
+  function selImp(val) {
+    impSeleccionada = val;
+    ['alta','media','baja'].forEach(i => {
+      const btn = document.getElementById('imp-' + i);
+      btn.className = `imp-btn ${i}${i === val ? ' sel' : ''}`;
+    });
+  }
+
+  function guardarRecordatorio() {
+    const titulo = document.getElementById('rec-titulo').value.trim();
+    const fecha  = document.getElementById('rec-fecha').value;
+    if (!titulo || !fecha) { alert('Completá el título y la fecha.'); return; }
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    const cliente = document.getElementById('rec-cliente').value;
+    const desc    = document.getElementById('rec-desc').value.trim();
+    recordatorios.push({
+      id: 'r' + (recIdCounter++), tipo: 'recordatorio',
+      urgencia: impSeleccionada,
+      dia, mes, anio,
+      nombre: titulo,
+      desc,
+      clientes: cliente ? [cliente] : [],
+    });
+    cerrarModal();
+    renderAll();
+  }
+
+  function eliminarRec(id) {
+    recordatorios = recordatorios.filter(r => r.id !== id);
+    renderAll();
+  }
+
+  const _params = new URLSearchParams(window.location.search);
+  if (_params.get('v') === 'vencimientos') setVista('vencimientos');
+  else renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes — Estudio Pérez Arias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', sans-serif; background: #f7f4ee; display: flex; min-height: 100vh; color: #1a1a1a; }
+
+    /* ══ SIDEBAR ══ */
+    .sidebar { width: 240px; min-height: 100vh; background: #1a1a1a; display: flex; flex-direction: column; flex-shrink: 0; position: fixed; top: 0; left: 0; bottom: 0; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-logo img { height: 36px; filter: brightness(0) invert(1); }
+    .sidebar-logo-fallback { display: none; font-size: 14px; font-weight: 900; letter-spacing: 2px; color: #fff; }
+    .sidebar-label { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #c9a84c; text-transform: uppercase; margin-top: 6px; }
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+    .nav-section-title { font-size: 9px; font-weight: 700; letter-spacing: 2px; color: #555; text-transform: uppercase; padding: 12px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 11px; padding: 10px 20px; font-size: 12px; font-weight: 600; color: #777; text-decoration: none; transition: color 0.15s, background 0.15s; border-left: 3px solid transparent; cursor: pointer; }
+    .nav-item i { font-size: 18px; flex-shrink: 0; }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,0.04); }
+    .nav-item.active { color: #fff; border-left-color: #c9a84c; background: rgba(201,168,76,0.08); }
+    .nav-item.active i { color: #c9a84c; }
+    .nav-badge { margin-left: auto; background: #c9a84c; color: #1a1a1a; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 20px; }
+    .nav-badge.red { background: #e74c3c; color: #fff; }
+    .nav-shortcut { margin-left: auto; width: 22px; height: 22px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #555; transition: background 0.15s, color 0.15s; flex-shrink: 0; }
+    .nav-shortcut:hover { background: rgba(201,168,76,0.15); color: #c9a84c; }
+    .sidebar-bottom { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(201,168,76,0.15); border: 1.5px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-avatar i { font-size: 18px; color: #c9a84c; }
+    .sidebar-user-info { flex: 1; min-width: 0; }
+    .sidebar-user-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sidebar-user-role { font-size: 10px; color: #555; margin-top: 1px; }
+    .sidebar-logout { color: #555; font-size: 16px; cursor: pointer; transition: color 0.15s; }
+    .sidebar-logout:hover { color: #e74c3c; }
+
+    /* ══ MAIN ══ */
+    .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar */
+    .topbar { background: #fff; border-bottom: 1px solid #ede9df; padding: 0 32px; height: 64px; display: flex; align-items: center; gap: 16px; position: sticky; top: 0; z-index: 20; }
+    .topbar-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+    .topbar-date { font-size: 12px; color: #aaa; font-weight: 600; }
+    .topbar-icon-btn { position: relative; width: 38px; height: 38px; border: 1.5px solid #e8e0cc; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #888; font-size: 20px; background: #fff; transition: border-color 0.2s, color 0.2s; }
+    .topbar-icon-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .topbar-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #e74c3c; border-radius: 50%; border: 2px solid #fff; }
+
+    /* ══ BARRA DE BÚSQUEDA Y FILTROS ══ */
+    .search-bar {
+      background: #fff;
+      border-bottom: 1px solid #ede9df;
+      padding: 14px 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 64px;
+      z-index: 15;
+    }
+    .search-wrap { position: relative; flex: 1; max-width: 380px; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 17px; color: #bbb; pointer-events: none; }
+    .search-input { width: 100%; padding: 9px 12px 9px 38px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 13px; color: #333; background: #f7f4ee; outline: none; transition: border-color 0.2s, background 0.2s; }
+    .search-input::placeholder { color: #bbb; }
+    .search-input:focus { border-color: #c9a84c; background: #fff; }
+
+    .filtro-select { padding: 8px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; color: #555; background: #fff; cursor: pointer; outline: none; transition: border-color 0.2s; }
+    .filtro-select:focus { border-color: #c9a84c; }
+
+    .search-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .btn-action { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .btn-action i { font-size: 16px; }
+    .btn-outline { background: #fff; color: #888; border: 1.5px solid #e0d9cc; }
+    .btn-outline:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-primary { background: #c9a84c; color: #fff; border: none; }
+    .btn-primary:hover { background: #b8963e; }
+    .results-count { font-size: 12px; color: #aaa; font-weight: 600; white-space: nowrap; }
+
+    /* ══ CONTENIDO ══ */
+    .content { padding: 24px 32px; flex: 1; }
+
+    /* Tabla */
+    .panel { background: #fff; border: 1px solid #ede9df; border-radius: 12px; overflow: hidden; }
+
+    .clientes-table { width: 100%; border-collapse: collapse; }
+    .clientes-table thead tr { background: #faf8f3; }
+    .clientes-table th { font-size: 10px; font-weight: 700; color: #bbb; letter-spacing: 1px; text-transform: uppercase; padding: 11px 20px; text-align: left; white-space: nowrap; cursor: pointer; user-select: none; }
+    .clientes-table th:hover { color: #888; }
+    .clientes-table th .sort-icon { font-size: 12px; vertical-align: middle; opacity: 0.4; }
+    .clientes-table th.sorted .sort-icon { opacity: 1; color: #c9a84c; }
+
+    .clientes-table td { padding: 14px 20px; border-top: 1px solid #f5f1e8; vertical-align: middle; }
+    .clientes-table tbody tr { transition: background 0.1s; cursor: pointer; }
+    .clientes-table tbody tr:hover td { background: #faf8f3; }
+
+    /* Avatar inicial */
+    .client-avatar {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: rgba(201,168,76,0.1);
+      border: 1.5px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 900; color: #c9a84c;
+      flex-shrink: 0;
+    }
+
+    .client-name { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+    .client-cuit { font-size: 11px; color: #bbb; margin-top: 2px; font-weight: 500; }
+
+    /* Badges condición */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .badge-mono { background: rgba(201,168,76,0.12); color: #a07c2a; }
+    .badge-ri   { background: rgba(52,152,219,0.1);  color: #2471a3; }
+    .badge-auto { background: rgba(39,174,96,0.1);   color: #1e8449; }
+
+    /* Acciones */
+    .row-actions { display: flex; align-items: center; gap: 6px; }
+    .row-btn { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; white-space: nowrap; border: 1.5px solid #e0d9cc; background: #fff; color: #888; }
+    .row-btn:hover { border-color: #c9a84c; color: #c9a84c; }
+    .row-btn.primary { background: #c9a84c; border-color: #c9a84c; color: #fff; }
+    .row-btn.primary:hover { background: #b8963e; }
+    .row-btn.danger { background: #fff; border-color: #e0d9cc; color: #ccc; }
+    .row-btn.danger:hover { border-color: #e74c3c; color: #e74c3c; }
+    .row-btn i { font-size: 14px; }
+
+    /* Estados pendientes */
+    .badge-baja, .badge-alta {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 700;
+    }
+    .badge-baja i, .badge-alta i { font-size: 11px; }
+    .badge-baja {
+      background: rgba(231,76,60,0.08); color: #c0392b;
+      border: 1px solid rgba(231,76,60,0.18);
+    }
+    .badge-alta {
+      background: rgba(52,152,219,0.08); color: #1a6fa8;
+      border: 1px solid rgba(52,152,219,0.2);
+    }
+    .tr-baja-pendiente td { opacity: 0.7; }
+    .tr-baja-pendiente { background: rgba(231,76,60,0.02); }
+    .tr-alta-pendiente { background: rgba(52,152,219,0.02); }
+
+    /* Sin resultados */
+    .empty { padding: 60px 20px; text-align: center; }
+    .empty i { font-size: 44px; color: #e0d9cc; }
+    .empty p { font-size: 13px; color: #ccc; margin-top: 10px; }
+
+    /* ══ MODAL BAJA ══ */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(26,26,26,0.55);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 480px; max-width: calc(100vw - 40px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      transform: translateY(10px); transition: transform 0.2s;
+      overflow: hidden;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-header {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 24px 24px 20px; border-bottom: 1px solid #f0ece3;
+    }
+    .modal-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: rgba(231,76,60,0.08); border: 1.5px solid rgba(231,76,60,0.15);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .modal-icon i { font-size: 22px; color: #e74c3c; }
+    .modal-header-text { flex: 1; }
+    .modal-title { font-size: 15px; font-weight: 800; color: #1a1a1a; }
+    .modal-subtitle { font-size: 12px; color: #aaa; margin-top: 3px; font-weight: 500; }
+    .modal-close { width: 30px; height: 30px; border-radius: 7px; border: none; background: #f5f1e8; color: #888; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+    .modal-close:hover { background: #ede9df; color: #333; }
+
+    .modal-body { padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+    .modal-section-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #bbb; margin-bottom: 10px; }
+
+    /* Lista de impuestos con upload individual */
+    .impuestos-list { display: flex; flex-direction: column; gap: 7px; }
+    .impuesto-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 14px; border-radius: 9px;
+      border: 1.5px solid #e8e0cc; background: #faf8f3;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .impuesto-row.done {
+      border-color: #a8d5b5; background: rgba(39,174,96,0.05);
+    }
+    .impuesto-icon {
+      width: 32px; height: 32px; border-radius: 7px; flex-shrink: 0;
+      background: rgba(201,168,76,0.1); border: 1.5px solid rgba(201,168,76,0.2);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .impuesto-icon i { font-size: 16px; color: #c9a84c; }
+    .impuesto-row.done .impuesto-icon { background: rgba(39,174,96,0.1); border-color: rgba(39,174,96,0.25); }
+    .impuesto-row.done .impuesto-icon i { color: #27ae60; }
+
+    .impuesto-info { flex: 1; min-width: 0; }
+    .impuesto-label { font-size: 13px; font-weight: 700; color: #333; transition: color 0.2s; }
+    .impuesto-row.done .impuesto-label { color: #27ae60; text-decoration: line-through; text-decoration-color: rgba(39,174,96,0.5); }
+    .impuesto-file { font-size: 10px; color: #27ae60; margin-top: 2px; font-weight: 600; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .impuesto-row.done .impuesto-file { display: block; }
+
+    .impuesto-check { font-size: 20px; color: #27ae60; display: none; flex-shrink: 0; }
+    .impuesto-row.done .impuesto-check { display: block; }
+
+    .btn-upload-imp {
+      position: relative; overflow: hidden;
+      padding: 6px 12px; border-radius: 7px;
+      border: 1.5px solid #e0d9cc; background: #fff;
+      font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700;
+      color: #888; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      display: flex; align-items: center; gap: 5px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-upload-imp:hover { border-color: #c9a84c; color: #c9a84c; }
+    .btn-upload-imp input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+    .btn-upload-imp i { font-size: 14px; }
+    .impuesto-row.done .btn-upload-imp { border-color: #a8d5b5; color: #27ae60; background: rgba(39,174,96,0.06); }
+
+    .form-field { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 700; color: #555; display: flex; align-items: center; gap: 5px; }
+    .form-label .req { color: #e74c3c; }
+    .form-input {
+      padding: 9px 12px; border: 1.5px solid #e0d9cc; border-radius: 8px;
+      font-family: 'Montserrat', sans-serif; font-size: 13px; color: #333;
+      background: #fff; outline: none; transition: border-color 0.2s;
+      width: 100%;
+    }
+    .form-input:focus { border-color: #c9a84c; }
+
+    .modal-footer {
+      padding: 16px 24px; border-top: 1px solid #f0ece3;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-note { font-size: 11px; color: #ccc; display: flex; align-items: center; gap: 5px; }
+    .modal-note i { font-size: 13px; }
+    .modal-note.complete { color: #27ae60; }
+    .modal-actions { display: flex; gap: 8px; }
+    .btn-modal { padding: 8px 18px; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+    .btn-modal-cancel { background: #f5f1e8; border: none; color: #888; }
+    .btn-modal-cancel:hover { background: #ede9df; }
+    .btn-modal-confirm {
+      border: none; display: flex; align-items: center; gap: 6px;
+    }
+    .btn-modal-confirm.save { background: #c9a84c; color: #fff; cursor: pointer; }
+    .btn-modal-confirm.save:hover { background: #b8963e; }
+    .btn-modal-confirm.ready { background: #e74c3c; color: #fff; cursor: pointer; }
+    .btn-modal-confirm.ready:hover { background: #c0392b; }
+    .btn-modal-confirm i { font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <img src="https://estudioperezarias.com.ar/img/logo-simple.png" alt="Pérez Arias"
+      onerror="this.style.display='none'; document.querySelector('.sidebar-logo-fallback').style.display='block'">
+    <span class="sidebar-logo-fallback">PÉREZ ARIAS</span>
+    <div class="sidebar-label">Panel del estudio</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Principal</div>
+    <a class="nav-item" href="dashboard.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="nav-item active" href="clientes.html"><i class="ti ti-users"></i> Clientes</a>
+    <a class="nav-item" href="alertas.html"><i class="ti ti-bell-ringing"></i> Alertas <span class="nav-badge red">8</span></a>
+    <div class="nav-section-title">Módulos</div>
+    <a class="nav-item" href="vencimientos.html"><i class="ti ti-calendar-month"></i> Agenda Contable <span class="nav-shortcut" onclick="event.preventDefault();event.stopPropagation();window.location.href='vencimientos.html?v=vencimientos'" title="Ver vencimientos"><i class="ti ti-calendar-due"></i></span></a>
+    <a class="nav-item" href="facturacion.html"><i class="ti ti-file-invoice"></i> Comprobantes</a>
+    <a class="nav-item" href="domicilio.html"><i class="ti ti-mail-opened"></i> Dom. electrónico <span class="nav-badge">3</span></a>
+    <div class="nav-section-title">Sistema</div>
+    <a class="nav-item" href="#"><i class="ti ti-settings"></i> Configuración</a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar"><i class="ti ti-user"></i></div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Estudio Pérez Arias</div>
+        <div class="sidebar-user-role">Administrador</div>
+      </div>
+      <i class="ti ti-logout sidebar-logout"></i>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+  <div class="topbar">
+    <span class="topbar-title">Clientes</span>
+    <div class="topbar-right">
+      <span class="topbar-date">Lunes 22 de junio de 2026</span>
+      <div class="topbar-icon-btn"><i class="ti ti-bell"></i><span class="topbar-dot"></span></div>
+    </div>
+  </div>
+
+  <!-- Búsqueda y filtros -->
+  <div class="search-bar">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" type="text" id="search-input" placeholder="Buscar por nombre o CUIT…" oninput="filtrar()">
+    </div>
+
+    <select class="filtro-select" id="filtro-condicion" onchange="filtrar()">
+      <option value="">Todas las condiciones</option>
+      <option value="Monotributo">Monotributo</option>
+      <option value="Resp. Inscripto">Resp. Inscripto</option>
+      <option value="Autónomo">Autónomo</option>
+    </select>
+
+    <span class="results-count" id="results-count">11 clientes</span>
+
+    <div class="search-right">
+      <button class="btn-action btn-primary"><i class="ti ti-user-plus"></i> Nuevo cliente</button>
+    </div>
+  </div>
+
+  <!-- Contenido -->
+  <div class="content">
+    <div class="panel">
+      <table class="clientes-table" id="clientes-table">
+        <thead>
+          <tr>
+            <th onclick="sortBy('name')" id="th-name">Cliente <i class="ti ti-selector sort-icon"></i></th>
+            <th>Condición</th>
+            <th>Categoría</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+      <div class="empty" id="empty-state" style="display:none">
+        <i class="ti ti-users-off"></i>
+        <p>No se encontraron clientes con ese criterio.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL BAJA ══ -->
+<div class="modal-overlay" id="modal-baja" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon"><i class="ti ti-user-off"></i></div>
+      <div class="modal-header-text">
+        <div class="modal-title" id="modal-cliente-nombre">Dar de baja</div>
+        <div class="modal-subtitle" id="modal-cliente-cuit">CUIT —</div>
+      </div>
+      <button class="modal-close" onclick="cerrarModal()"><i class="ti ti-x"></i></button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- Fecha de baja -->
+      <div class="form-field">
+        <label class="form-label" for="input-fecha">
+          Fecha de baja <span class="req">*</span>
+        </label>
+        <input class="form-input" type="date" id="input-fecha" onchange="checkForm()">
+      </div>
+
+      <!-- Impuestos con upload individual -->
+      <div>
+        <div class="modal-section-label">Constancias de baja por impuesto</div>
+        <div class="impuestos-list" id="modal-impuestos"></div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+      <div class="modal-note" id="modal-note">
+        <i class="ti ti-info-circle"></i>
+        <span id="modal-note-text">Completá todos los campos para continuar.</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal btn-modal-cancel" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-modal btn-modal-confirm save" id="btn-confirmar">
+          <i class="ti ti-device-floppy"></i> Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const clientes = [
+    { name: 'Marcelo Perricone',    cuit: '20-89012345-7', condicion: 'Monotributo',    categoria: 'Cat. D'   },
+    { name: 'DCM Implantes',        cuit: '30-18273645-3', condicion: 'Resp. Inscripto', categoria: '—',       estado: 'baja_pendiente' },
+    { name: 'Sistema de Riego',     cuit: '30-34567890-4', condicion: 'Monotributo',    categoria: 'Cat. G'   },
+    { name: 'Lecumberry y Prandi',  cuit: '33-56789012-9', condicion: 'Resp. Inscripto', categoria: '—'       },
+    { name: 'Electro-fer',          cuit: '30-29384756-1', condicion: 'Resp. Inscripto', categoria: '—'       },
+    { name: 'Siguiendo Trayectoria',cuit: '30-67890123-5', condicion: 'Monotributo',    categoria: 'Cat. C',  estado: 'alta_pendiente' },
+    { name: 'Chalo SAS',            cuit: '30-45678901-2', condicion: 'Resp. Inscripto', categoria: '—',       estado: 'baja_pendiente' },
+    { name: 'Aguilera Antonio',     cuit: '20-90123456-8', condicion: 'Autónomo',       categoria: 'Cat. III', estado: 'alta_pendiente' },
+    { name: 'Gea Ricardo',          cuit: '20-01234567-9', condicion: 'Monotributo',    categoria: 'Cat. B'   },
+    { name: 'Condominio Pelizzari', cuit: '30-12345678-0', condicion: 'Resp. Inscripto', categoria: '—'       },
+    { name: 'HPA Asesores',         cuit: '30-78901234-6', condicion: 'Resp. Inscripto', categoria: '—'       },
+  ];
+
+  let sortCol = 'name';
+  let sortAsc = true;
+
+  function initiales(name) {
+    return name.split(' ').map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+  }
+
+  function badgeCondicion(c) {
+    if (c === 'Monotributo')   return `<span class="badge badge-mono"><i class="ti ti-bolt"></i> ${c}</span>`;
+    if (c === 'Resp. Inscripto') return `<span class="badge badge-ri"><i class="ti ti-building"></i> ${c}</span>`;
+    return `<span class="badge badge-auto"><i class="ti ti-user"></i> ${c}</span>`;
+  }
+
+  function renderTabla(lista) {
+    const body = document.getElementById('tabla-body');
+    const empty = document.getElementById('empty-state');
+    document.getElementById('results-count').textContent = lista.length + ' cliente' + (lista.length !== 1 ? 's' : '');
+
+    if (!lista.length) {
+      body.innerHTML = '';
+      empty.style.display = 'block';
+      return;
+    }
+    empty.style.display = 'none';
+
+    body.innerHTML = lista.map(c => {
+      const bajaPend = c.estado === 'baja_pendiente';
+      const altaPend = c.estado === 'alta_pendiente';
+      const estadoBadge = bajaPend
+        ? `<span class="badge-baja"><i class="ti ti-clock-hour-4"></i> Baja pendiente</span>`
+        : altaPend
+        ? `<span class="badge-alta"><i class="ti ti-clock-hour-4"></i> Alta pendiente</span>`
+        : '';
+      const bajaBtn = bajaPend
+        ? `<button class="row-btn danger" onclick="event.stopPropagation();darDeBaja('${c.name}')"><i class="ti ti-clock-hour-4"></i> Continuar baja</button>`
+        : `<button class="row-btn danger" onclick="event.stopPropagation();darDeBaja('${c.name}')"><i class="ti ti-user-off"></i> Dar de baja</button>`;
+      const trClass = bajaPend ? 'tr-baja-pendiente' : altaPend ? 'tr-alta-pendiente' : '';
+      return `
+        <tr class="${trClass}" onclick="verFicha('${c.name}')">
+          <td>
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="client-avatar">${initiales(c.name)}</div>
+              <div>
+                <div class="client-name" style="display:flex;align-items:center;gap:8px">
+                  ${c.name} ${estadoBadge}
+                </div>
+                <div class="client-cuit">CUIT ${c.cuit}</div>
+              </div>
+            </div>
+          </td>
+          <td>${badgeCondicion(c.condicion)}</td>
+          <td style="font-size:12px;font-weight:600;color:#888">${c.categoria}</td>
+          <td>
+            <div class="row-actions">
+              <button class="row-btn primary" onclick="event.stopPropagation();verFicha('${c.name}')"><i class="ti ti-user"></i> Ver ficha</button>
+              ${bajaBtn}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function filtrar() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const condicion = document.getElementById('filtro-condicion').value;
+
+    let lista = clientes.filter(c => {
+      const matchQ = c.name.toLowerCase().includes(q) || c.cuit.includes(q);
+      const matchCond = !condicion || c.condicion === condicion;
+      return matchQ && matchCond;
+    });
+
+    lista = lista.sort((a, b) => {
+      let va = a.name.toLowerCase();
+      let vb = b.name.toLowerCase();
+      return sortAsc ? (va > vb ? 1 : -1) : (va < vb ? 1 : -1);
+    });
+
+    renderTabla(lista);
+  }
+
+  function sortBy(col) {
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    document.querySelectorAll('thead th').forEach(th => th.classList.remove('sorted'));
+    const th = document.getElementById('th-' + col);
+    if (th) {
+      th.classList.add('sorted');
+      th.querySelector('.sort-icon').className = 'ti ' + (sortAsc ? 'ti-arrow-up' : 'ti-arrow-down') + ' sort-icon';
+    }
+    filtrar();
+  }
+
+  function verFicha(name) {
+    window.location.href = 'cliente.html';
+  }
+
+  const impuestosPor = {
+    'Monotributo': [
+      { icon: 'ti-bolt',        label: 'Monotributo'      },
+      { icon: 'ti-map-pin',     label: 'IIBB Córdoba'     },
+    ],
+    'Resp. Inscripto': [
+      { icon: 'ti-receipt-tax', label: 'IVA'              },
+      { icon: 'ti-building',    label: 'Ganancias'        },
+      { icon: 'ti-coin',        label: 'Bienes Personales'},
+      { icon: 'ti-user-dollar', label: 'Autónomos'        },
+      { icon: 'ti-map-pin',     label: 'IIBB Córdoba'     },
+    ],
+    'Autónomo': [
+      { icon: 'ti-user-dollar', label: 'Autónomos'        },
+      { icon: 'ti-building',    label: 'Ganancias'        },
+      { icon: 'ti-coin',        label: 'Bienes Personales'},
+      { icon: 'ti-map-pin',     label: 'IIBB Córdoba'     },
+    ],
+  };
+
+  let clienteBaja = null;
+  let impuestosUploads = {};
+
+  function darDeBaja(name) {
+    clienteBaja = clientes.find(c => c.name === name);
+    if (!clienteBaja) return;
+
+    impuestosUploads = {};
+
+    document.getElementById('modal-cliente-nombre').textContent = clienteBaja.name;
+    document.getElementById('modal-cliente-cuit').textContent = 'CUIT ' + clienteBaja.cuit;
+    document.getElementById('input-fecha').value = '';
+
+    const lista = impuestosPor[clienteBaja.condicion] || [];
+    document.getElementById('modal-impuestos').innerHTML = lista.map((imp, i) => `
+      <div class="impuesto-row" id="imp-row-${i}">
+        <div class="impuesto-icon"><i class="ti ${imp.icon}" id="imp-icon-${i}"></i></div>
+        <div class="impuesto-info">
+          <div class="impuesto-label" id="imp-label-${i}">${imp.label}</div>
+          <div class="impuesto-file" id="imp-file-${i}"></div>
+        </div>
+        <i class="ti ti-circle-check-filled impuesto-check" id="imp-check-${i}"></i>
+        <label class="btn-upload-imp" id="imp-btn-${i}">
+          <input type="file" accept=".pdf,.jpg,.jpeg,.png" onchange="onImpuestoFile(this, ${i})">
+          <i class="ti ti-upload"></i>
+          <span id="imp-btn-text-${i}">Subir</span>
+        </label>
+      </div>
+    `).join('');
+
+    checkForm();
+    document.getElementById('modal-baja').classList.add('open');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal-baja').classList.remove('open');
+  }
+
+  function onImpuestoFile(input, idx) {
+    const file = input.files[0];
+    if (!file) return;
+
+    impuestosUploads[idx] = file.name;
+
+    const row   = document.getElementById('imp-row-' + idx);
+    const icon  = document.getElementById('imp-icon-' + idx);
+    const ftext = document.getElementById('imp-file-' + idx);
+    const btext = document.getElementById('imp-btn-text-' + idx);
+
+    row.classList.add('done');
+    icon.className = 'ti ti-check';
+    ftext.textContent = file.name;
+    btext.textContent = 'Cambiar';
+
+    checkForm();
+  }
+
+  function checkForm() {
+    const fecha = document.getElementById('input-fecha').value;
+    const lista = impuestosPor[clienteBaja ? clienteBaja.condicion : ''] || [];
+    const totalImp = lista.length;
+    const subidos  = Object.keys(impuestosUploads).length;
+
+    const btn      = document.getElementById('btn-confirmar');
+    const note     = document.getElementById('modal-note');
+    const noteText = document.getElementById('modal-note-text');
+
+    const faltaFecha = !fecha;
+    const faltaArch  = subidos < totalImp;
+    const pendientes = totalImp - subidos;
+
+    if (faltaFecha && faltaArch) {
+      noteText.textContent = `Ingresá la fecha y subí las ${pendientes} constancia${pendientes !== 1 ? 's' : ''} pendiente${pendientes !== 1 ? 's' : ''}.`;
+      note.className = 'modal-note';
+    } else if (faltaFecha) {
+      noteText.textContent = 'Falta la fecha de baja.';
+      note.className = 'modal-note';
+    } else if (faltaArch) {
+      noteText.textContent = `Falta${pendientes > 1 ? 'n' : ''} ${pendientes} constancia${pendientes !== 1 ? 's' : ''} por subir.`;
+      note.className = 'modal-note';
+    } else {
+      noteText.textContent = 'Todo completo. Podés confirmar la baja.';
+      note.className = 'modal-note complete';
+    }
+
+    const listo = !faltaFecha && !faltaArch;
+    btn.disabled = false;
+    btn.className = 'btn-modal btn-modal-confirm' + (listo ? ' ready' : ' save');
+    btn.innerHTML = listo
+      ? '<i class="ti ti-user-off"></i> Dar de baja'
+      : '<i class="ti ti-device-floppy"></i> Guardar';
+  }
+
+  filtrar();
+</script>
+</body>
+</html>
